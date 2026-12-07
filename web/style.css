@@ -1,0 +1,493 @@
+:root {
+  --bg-page: #111318;
+  --bg-bar: #1a1d24;
+  --border-bar: #2a2f3a;
+  --win-chrome: #202020;
+  --win-tab-active: #0c0c0c;
+  --win-term-bg: #0c0c0c;
+  --term-fg: #cccccc;
+  --term-white: #f2f2f2;
+  --term-dim: #767676;
+  --term-cyan: #61d6d6;
+  --term-green: #16c60c;
+  --term-yellow: #f9f1a5;
+  --term-red: #e74856;
+  --term-magenta: #c586c0;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', 'Consolas', 'Sarasa Mono SC', 'Microsoft YaHei UI', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: radial-gradient(circle at top, #1b2230 0%, #0d0f14 60%);
+  color: #e6eaf2;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+}
+
+.page-shell {
+  max-width: 1220px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 12px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 顶部栏 */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bg-bar);
+  border: 1px solid var(--border-bar);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.topbar-left h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+
+.badge-live {
+  font-size: 12px;
+  font-weight: 600;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.topbar-sub {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.top-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #262b36;
+  color: #e5e7eb;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.top-btn:hover {
+  background: #333a49;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.top-btn-guide {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+  font-weight: 600;
+}
+
+.top-btn-guide:hover {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.top-btn-github {
+  background: rgba(148, 163, 184, 0.1);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+}
+
+.top-btn-github:hover {
+  background: rgba(148, 163, 184, 0.22);
+  border-color: #cbd5e1;
+  color: #ffffff;
+}
+
+.top-btn-warn {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+}
+
+.top-btn-warn:hover {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #fbbf24;
+}
+
+.top-btn-link {
+  color: #93c5fd;
+}
+
+/* 快捷点选条 */
+.quickbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(26, 29, 36, 0.9);
+  border: 1px solid var(--border-bar);
+  border-radius: 10px;
+  padding: 8px 12px;
+  overflow-x: auto;
+}
+
+.quickbar-label {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.quickbar-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  appearance: none;
+  background: rgba(59, 130, 246, 0.12);
+  color: #bfdbfe;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.08s, background 0.15s, border-color 0.15s;
+}
+
+.chip:hover {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip-cmd {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+}
+
+.chip-cmd:hover {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: #34d399;
+}
+
+.chip-warn {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+}
+
+.chip-warn:hover {
+  background: rgba(245, 158, 11, 0.25);
+}
+
+/* Windows 11 Terminal 窗口 */
+.win-terminal {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #3c3c3c;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  background: var(--win-term-bg);
+}
+
+.win-titlebar {
+  height: 40px;
+  background: #2b2b2b;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-left: 8px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.win-tabs {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+}
+
+.win-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  width: 274px;
+  max-width: 340px;
+  padding: 0 8px 0 11px;
+  background: var(--win-tab-active);
+  color: #f3f3f3;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+/* Windows 11 Terminal 底部外扩圆角（让当前标签页无缝融入纯黑终端正文） */
+.win-tab::before,
+.win-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.win-tab::before {
+  left: -8px;
+  background: radial-gradient(circle at 0 0, transparent 7.5px, var(--win-tab-active) 8px);
+}
+
+.win-tab::after {
+  right: -8px;
+  background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--win-tab-active) 8px);
+}
+
+.win-tab-icon {
+  flex-shrink: 0;
+  display: block;
+}
+
+.win-tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+}
+
+.win-tab-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  border-radius: 4px;
+  color: #d4d4d4;
+  transition: background 0.12s, color 0.12s;
+}
+
+.win-tab-close:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.win-tab-actions {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin-left: 8px;
+  margin-bottom: 4px;
+}
+
+.win-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  border-radius: 4px;
+  color: #d8d8d8;
+  transition: background 0.12s, color 0.12s;
+}
+
+.win-tab-chevron {
+  width: 26px;
+}
+
+.win-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.win-tab-sep {
+  width: 1px;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 2px;
+}
+
+.win-controls {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.win-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 100%;
+  color: #e5e5e5;
+  transition: background 0.12s, color 0.12s;
+}
+
+.win-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.win-controls .win-close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+/* 终端正文 */
+.term-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px 28px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1.62;
+  color: var(--term-fg);
+  background: var(--win-term-bg);
+  cursor: text;
+  outline: none;
+}
+
+.term-body::-webkit-scrollbar {
+  width: 9px;
+}
+
+.term-body::-webkit-scrollbar-track {
+  background: #0c0c0c;
+}
+
+.term-body::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+.term-output {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.term-spinner {
+  white-space: pre-wrap;
+  min-height: 1.55em;
+}
+
+.term-input-row {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+}
+
+.term-prompt {
+  white-space: pre;
+  flex-shrink: 0;
+}
+
+.term-input {
+  flex: 1;
+  min-width: 60px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--term-white);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1.62;
+  padding: 0;
+  caret-color: #f2f2f2;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ANSI 颜色类（还原 Windows Terminal 默认 Campbell 配色） */
+.c-bold { font-weight: 700; }
+.c-dim { color: var(--term-dim); }
+.c-cyan { color: var(--term-cyan); }
+.c-green { color: var(--term-green); }
+.c-yellow { color: var(--term-yellow); }
+.c-red { color: var(--term-red); }
+.c-magenta { color: var(--term-magenta); }
+.c-white { color: var(--term-white); }
+
+/* 底部提示 */
+.footer-tip {
+  font-size: 12px;
+  color: #8b949e;
+  text-align: center;
+  padding-bottom: 2px;
+}
+
+.footer-tip kbd {
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #e6edf3;
+}
+
+@media (max-width: 720px) {
+  .page-shell {
+    padding: 8px;
+  }
+  .term-body, .term-input {
+    font-size: 13px;
+  }
+  .topbar-sub {
+    display: none;
+  }
+}

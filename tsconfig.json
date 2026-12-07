@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "d01_minimal_agent/**/*.ts",
+    "d02_plugin_kernel/**/*.ts",
+    "d03_multi_tools/**/*.ts",
+    "d04_permission_hooks/**/*.ts",
+    "d05_session_branch/**/*.ts",
+    "d06_context_compact/**/*.ts",
+    "d07_sandbox_switch/**/*.ts",
+    "d08_skills_and_mcp/**/*.ts",
+    "d09_self_evolve/**/*.ts",
+    "d10_integrated_harness/**/*.ts"
+  ]
+}

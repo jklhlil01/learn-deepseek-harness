@@ -1,0 +1,31 @@
+{
+  "name": "learn-deepseek-harness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "一脉相承的迷你 DeepSeek Harness 中文教程（10 章无缝递进到全功能合体）",
+  "scripts": {
+    "start": "node tool/start.mjs",
+    "site": "npm --prefix site run dev",
+    "site:build": "npm --prefix site run build",
+    "web": "node web/preview.mjs",
+    "d01": "tsx d01_minimal_agent/code.ts",
+    "d02": "tsx d02_plugin_kernel/code.ts",
+    "d03": "tsx d03_multi_tools/code.ts",
+    "d04": "tsx d04_permission_hooks/code.ts",
+    "d05": "tsx d05_session_branch/code.ts",
+    "d06": "tsx d06_context_compact/code.ts",
+    "d07": "tsx d07_sandbox_switch/code.ts",
+    "d08": "tsx d08_skills_and_mcp/code.ts",
+    "d09": "tsx d09_self_evolve/code.ts",
+    "d10": "tsx d10_integrated_harness/code.ts",
+    "d10:safe": "tsx d10_integrated_harness/code.ts --profile safe",
+    "d10:minimal": "tsx d10_integrated_harness/code.ts --profile minimal",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

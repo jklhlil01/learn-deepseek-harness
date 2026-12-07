@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn DeepSeek Harness · Windows 一键启动在线模拟终端 | 从零手写 AI Agent 教程</title>
+  <meta name="description" content="模型是大脑，Harness 是躯体与手脚。免 API Key 在线模拟 Windows 11 一键启动器，10 章渐进式手写 DeepSeek Harness AI Agent 内核（插件热插拔、权限审批、对话树、上下文压缩、沙箱、Skills/MCP、自我进化）。" />
+  <meta name="keywords" content="DeepSeek Harness,AI Agent 教程,从零手写 AI Agent,Agent Harness,learn-deepseek-harness,learn-claude-code,TypeScript Agent,MCP,上下文压缩,安全沙箱,AI Agent 面试项目" />
+  <link rel="canonical" href="https://jklhlil01.github.io/learn-deepseek-harness/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Learn DeepSeek Harness · 免 API Key 在线模拟终端" />
+  <meta property="og:description" content="模型是大脑，Harness 是躯体与手脚。10 章、每章 ~50 行 TypeScript，100% 对应 DeepSeek Harness 官方源码，打开网页即可直接体验。" />
+  <meta property="og:url" content="https://jklhlil01.github.io/learn-deepseek-harness/" />
+  <meta property="og:image" content="https://jklhlil01.github.io/learn-deepseek-harness/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Learn DeepSeek Harness · Build an AI Agent Harness from Scratch" />
+  <meta name="twitter:description" content="10 progressive TypeScript chapters mapped 1:1 to official deepseek-ai/deepseek-harness, with live browser terminal simulator and interactive architecture labs." />
+  <meta name="twitter:image" content="https://jklhlil01.github.io/learn-deepseek-harness/og-preview.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Learn DeepSeek Harness",
+    "description": "10 progressive TypeScript chapters teaching production AI Agent Harness engineering (plugin kernel, permission hooks, session tree, context compaction, sandbox, skills & MCP, self-evolution), mapped 1:1 to official deepseek-ai/deepseek-harness.",
+    "url": "https://jklhlil01.github.io/learn-deepseek-harness/",
+    "codeRepository": "https://github.com/jklhlil01/learn-deepseek-harness",
+    "programmingLanguage": "TypeScript",
+    "license": "https://opensource.org/licenses/MIT"
+  }
+  </script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="badge-live">● 在线模拟</span>
+        <h1>Learn DeepSeek Harness</h1>
+      </div>
+      <div class="topbar-actions">
+        <a href="./guide/" class="top-btn top-btn-guide" title="打开交互式架构图解、插件盒实验室与 10 章 Diff 源码站">可视化图解站 ↗</a>
+        <a id="link-github" href="https://github.com/jklhlil01/learn-deepseek-harness" target="_blank" rel="noopener noreferrer" class="top-btn top-btn-github" title="查看 GitHub 项目源码">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+          </svg>
+          <span>GitHub 源码</span>
+        </a>
+        <button id="btn-restart" class="top-btn" title="重新双击打开 一键启动_Windows.cmd">重启启动器</button>
+      </div>
+    </header>
+
+    <!-- 仿真 Windows 11 Terminal 窗口 -->
+    <main class="win-terminal" id="win-terminal">
+      <div class="win-titlebar">
+        <div class="win-tabs">
+          <div class="win-tab active">
+            <svg class="win-tab-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="1" y="2" width="14" height="12" rx="1.5" fill="#0c0c0c" stroke="#9e9e9e" stroke-width="1" />
+              <rect x="1.5" y="2.5" width="13" height="2.6" rx="0.6" fill="#d4d4d4" />
+              <text x="2.6" y="11.6" fill="#f2f2f2" font-family="Consolas, monospace" font-size="6.4" font-weight="700">C:\_</text>
+            </svg>
+            <span class="win-tab-title" id="win-tab-title">C:\Windows\System32\cmd.exe</span>
+            <span class="win-tab-close" aria-hidden="true">
+              <svg width="10" height="10" viewBox="0 0 10 10">
+                <path d="M2 2 L8 8 M8 2 L2 8" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+              </svg>
+            </span>
+          </div>
+          <div class="win-tab-actions" aria-hidden="true">
+            <span class="win-tab-btn" title="新建标签页">
+              <svg width="11" height="11" viewBox="0 0 12 12">
+                <path d="M6 1.5 V10.5 M1.5 6 H10.5" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="win-tab-sep"></span>
+            <span class="win-tab-btn win-tab-chevron" title="打开菜单">
+              <svg width="10" height="10" viewBox="0 0 10 10">
+                <path d="M2 3.5 L5 6.8 L8 3.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </div>
+        </div>
+        <div class="win-controls" aria-hidden="true">
+          <span class="win-ctrl-btn">
+            <svg width="10" height="10" viewBox="0 0 10 10">
+              <line x1="0.5" y1="5" x2="9.5" y2="5" stroke="currentColor" stroke-width="1" />
+            </svg>
+          </span>
+          <span class="win-ctrl-btn">
+            <svg width="10" height="10" viewBox="0 0 10 10">
+              <rect x="0.8" y="0.8" width="8.4" height="8.4" fill="none" stroke="currentColor" stroke-width="1" />
+            </svg>
+          </span>
+          <span class="win-ctrl-btn win-close">
+            <svg width="10" height="10" viewBox="0 0 10 10">
+              <path d="M1 1 L9 9 M9 1 L1 9" stroke="currentColor" stroke-width="1.05" />
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- 终端内容区 -->
+      <div class="term-body" id="term-body" tabindex="0">
+        <div id="term-output" class="term-output"></div>
+        <!-- 实时思考动画行 -->
+        <div id="term-spinner" class="term-spinner hidden"></div>
+        <!-- 当前输入提示符与真实输入框 -->
+        <div id="term-input-row" class="term-input-row hidden">
+          <span id="term-prompt" class="term-prompt"></span>
+          <input
+            id="term-input"
+            class="term-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="终端输入"
+          />
+        </div>
+      </div>
+    </main>
+
+    <!-- 快捷点选条（放在终端下方，紧贴输入区方便点击） -->
+    <section class="quickbar" aria-label="快捷输入">
+      <span class="quickbar-label" id="quickbar-label">快捷点选：</span>
+      <div class="quickbar-chips" id="quickbar-chips"></div>
+    </section>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

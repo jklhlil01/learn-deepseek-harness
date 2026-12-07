@@ -1,0 +1,11 @@
+node_modules/
+.env
+d06_context_compact/spill/
+d09_self_evolve/plugins/
+d10_integrated_harness/spill/
+d10_integrated_harness/plugins/
+site/node_modules/
+site/dist/
+site/src/data/generated/
+site/tsconfig.tsbuildinfo
+pages_out/

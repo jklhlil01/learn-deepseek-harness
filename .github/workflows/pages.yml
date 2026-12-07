@@ -1,0 +1,65 @@
+name: Deploy Terminal Simulator (Primary) & Interactive Guide to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Extract chapters & build interactive guide site
+        working-directory: site
+        run: npm run build
+
+      - name: Assemble Pages artifact (Terminal at / and Guide at /guide/)
+        run: |
+          rm -rf pages_out
+          mkdir -p pages_out/guide
+          cp web/index.html web/style.css web/app.js web/simulator.js web/chapters.js web/robots.txt web/sitemap.xml web/llms.txt pages_out/
+          cp docs/assets/preview-terminal.png pages_out/og-preview.png
+          cp -r site/dist/. pages_out/guide/
+          touch pages_out/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload combined Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "pages_out"
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
