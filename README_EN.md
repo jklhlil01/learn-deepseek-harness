@@ -7,6 +7,9 @@
 [![Live Terminal Simulator](https://img.shields.io/badge/💻_Live_Terminal_Simulator-Zero_API_Key_Needed-10b981?style=for-the-badge)](https://jklhlil01.github.io/learn-deepseek-harness/)
 [![Interactive Architecture Lab](https://img.shields.io/badge/🎨_Interactive_Visual_Guide-Plugin_Box_&_ChatTree_&_Diff-38bdf8?style=for-the-badge)](https://jklhlil01.github.io/learn-deepseek-harness/guide/)
 
+[![GitHub Stars](https://img.shields.io/github/stars/jklhlil01/learn-deepseek-harness?style=flat-square&logo=github&color=fbbf24)](https://github.com/jklhlil01/learn-deepseek-harness/stargazers)
+[![Live Deploy](https://img.shields.io/github/actions/workflow/status/jklhlil01/learn-deepseek-harness/pages.yml?style=flat-square&label=Pages_Deploy)](https://jklhlil01.github.io/learn-deepseek-harness/)
+[![Release](https://img.shields.io/github/v/release/jklhlil01/learn-deepseek-harness?style=flat-square&color=10b981)](https://github.com/jklhlil01/learn-deepseek-harness/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](./tsconfig.json)
 [![Node.js](https://img.shields.io/badge/Node.js-22.6+-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Official Mapped](https://img.shields.io/badge/Official_Source-deepseek--harness_1:1-6366f1?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
@@ -123,7 +126,7 @@ npm run d10:minimal    # Chapter 10: Minimal Evaluation Profile
 - **How is this different from `learn-claude-code` or LangChain?**
   - Unlike framework tutorials that hide mechanics behind abstractions, every chapter here is **zero-runtime-dependency TypeScript** running against real LLMs. Inspired by `learn-claude-code`'s progressive structure, it specifically unpacks **DeepSeek Harness's Cordis-style hot-pluggable plugin kernel, LIFO resource cleanup, Git-like event-tree sessions, disk spill & compaction, capability-seam sandbox switching, stdio MCP, and live self-evolving plugins**.
 - **Is this useful for AI Agent Engineer interviews and portfolios?**
-  - Yes — see our dedicated **[AI Agent Engineering Interview Guide](./docs/INTERVIEW_GUIDE.md)** and **[Official 55-Package Source Map](./docs/ARCHITECTURE_MAP.md)**. Every chapter directly answers a core production interview topic: Tool Calling Loops (`d01`), Plugin Scope & Dynamic Context (`d02`–`d03`), Human-in-the-Loop Safety & Sandboxing (`d04`, `d07`), Context Engineering / Compaction / Spill (`d05`–`d06`), MCP & Progressive Skills (`d08`), and Runtime Hot-Reloading (`d09`–`d10`).
+  - Yes — see our dedicated **[AI Agent Engineering Interview Guide (EN)](./docs/INTERVIEW_GUIDE_EN.md)** ([中文版](./docs/INTERVIEW_GUIDE.md)) and **[Official 55-Package Source Map](./docs/ARCHITECTURE_MAP.md)**. Every chapter directly answers a core production interview topic: Tool Calling Loops (`d01`), Plugin Scope & Dynamic Context (`d02`–`d03`), Human-in-the-Loop Safety & Sandboxing (`d04`, `d07`), Context Engineering / Compaction / Spill (`d05`–`d06`), MCP & Progressive Skills (`d08`), and Runtime Hot-Reloading (`d09`–`d10`).
 - **Can I explore everything without an API key?**
   - Yes! Open the **[Live Terminal Simulator](https://jklhlil01.github.io/learn-deepseek-harness/)** or the **[Interactive Visual Architecture Guide](https://jklhlil01.github.io/learn-deepseek-harness/guide/)** right in your browser.
 

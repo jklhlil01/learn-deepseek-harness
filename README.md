@@ -7,6 +7,9 @@
 [![Live Terminal Simulator](https://img.shields.io/badge/💻_在线模拟终端-免_API_Key_即开即玩-10b981?style=for-the-badge)](https://jklhlil01.github.io/learn-deepseek-harness/)
 [![Interactive Visual Guide](https://img.shields.io/badge/🎨_交互式可视化实验室-插件盒_&_对话树_&_Diff-38bdf8?style=for-the-badge)](https://jklhlil01.github.io/learn-deepseek-harness/guide/)
 
+[![GitHub Stars](https://img.shields.io/github/stars/jklhlil01/learn-deepseek-harness?style=flat-square&logo=github&color=fbbf24)](https://github.com/jklhlil01/learn-deepseek-harness/stargazers)
+[![Live Deploy](https://img.shields.io/github/actions/workflow/status/jklhlil01/learn-deepseek-harness/pages.yml?style=flat-square&label=Pages_Deploy)](https://jklhlil01.github.io/learn-deepseek-harness/)
+[![Release](https://img.shields.io/github/v/release/jklhlil01/learn-deepseek-harness?style=flat-square&color=10b981)](https://github.com/jklhlil01/learn-deepseek-harness/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](./tsconfig.json)
 [![Node.js](https://img.shields.io/badge/Node.js-22.6+-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Official Mapped](https://img.shields.io/badge/Official_Source-deepseek--harness_1:1-6366f1?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)

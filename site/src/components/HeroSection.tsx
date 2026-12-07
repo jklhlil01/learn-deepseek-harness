@@ -144,7 +144,7 @@ export function HeroSection({ chapters, onSelectChapter }: HeroSectionProps) {
                   </span>
                 </div>
                 <span className="rounded-md bg-indigo-500/20 px-2 py-0.5 font-mono text-[11px] text-indigo-300">
-                  学会它 = 学会 80%
+                  学会它 = 学会 70%
                 </span>
               </div>
 

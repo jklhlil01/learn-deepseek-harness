@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you find Learn DeepSeek Harness helpful for learning or teaching AI Agent Harness engineering, please cite or star this repository."
+type: software
+title: "Learn DeepSeek Harness: Build a Production AI Agent Kernel in 10 Progressive TypeScript Chapters"
+authors:
+  - alias: "jklhlil01"
+repository-code: "https://github.com/jklhlil01/learn-deepseek-harness"
+url: "https://jklhlil01.github.io/learn-deepseek-harness/"
+abstract: "A 10-chapter progressive TypeScript tutorial (~15-85 new lines per chapter) mapped 1:1 to official deepseek-ai/deepseek-harness source packages, covering tool-calling loops, hot-pluggable plugin kernels with LIFO cleanup, dynamic system prompts, human-in-the-loop permission hooks, append-only Git-like ChatTree sessions, disk spill and non-destructive context compaction, capability-seam sandbox switching, progressive Markdown skills, stdio MCP servers, and live self-evolving plugins."
+keywords:
+  - ai-agent
+  - agent-harness
+  - deepseek-harness
+  - coding-agent
+  - context-engineering
+  - model-context-protocol
+  - typescript
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-08"
