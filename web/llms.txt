@@ -1,34 +1,26 @@
 # Learn DeepSeek Harness
 
-> Build a production-grade AI Coding Agent Harness from scratch in 10 progressive TypeScript chapters (~15-85 new lines per chapter), mapped 1:1 to official `deepseek-ai/deepseek-harness` source packages.
+> Build a production-grade AI Coding Agent Harness from scratch in 10 progressive TypeScript chapters (~15–85 new lines per chapter), mapped 1:1 to official `deepseek-ai/deepseek-harness` (default branch `master`) source packages.
 > 模型是大脑，Harness 是躯体与手脚。10 章渐进式手写 AI Agent 内核，100% 对应 DeepSeek Harness 官方源码。
 
 ## Live Interactive Demos (Zero API Key Required)
 - Primary Windows 11 Terminal Launcher Simulator: https://jklhlil01.github.io/learn-deepseek-harness/
 - Interactive Visual Architecture Guide (Plugin Box Lab, Multi-Branch ChatTree, Agent Stepper, Auto Code Diff): https://jklhlil01.github.io/learn-deepseek-harness/guide/
-- GitHub Repository (Source Code & Docs): https://github.com/jklhlil01/learn-deepseek-harness
+- Full LLM Knowledge Reference: https://jklhlil01.github.io/learn-deepseek-harness/llms-full.txt
+- GitHub Repository: https://github.com/jklhlil01/learn-deepseek-harness
 - Chinese README: https://github.com/jklhlil01/learn-deepseek-harness/blob/main/README.md
 - English README: https://github.com/jklhlil01/learn-deepseek-harness/blob/main/README_EN.md
+- AI Agent Interview Guide: https://github.com/jklhlil01/learn-deepseek-harness/blob/main/docs/INTERVIEW_GUIDE.md
+- Official 55-Package Source Map: https://github.com/jklhlil01/learn-deepseek-harness/blob/main/docs/ARCHITECTURE_MAP.md
 
-## Who Is This For?
-- Developers learning AI Agent engineering / Coding Agent architecture from scratch (TypeScript / Node.js)
-- Engineers studying `deepseek-ai/deepseek-harness` who want a clean, runnable 10-step learning curve before reading the full monorepo
-- Job seekers preparing for AI Agent Engineer interviews (Tool Use, Plugin Kernel, Human-in-the-Loop Permission, Git-like Session Tree, Context Compaction & Spill, Read-Only Sandbox, Skills & MCP, Self-Evolving Hot Reload)
-- Readers of `learn-claude-code` looking for a DeepSeek Harness / TypeScript equivalent
-
-## 10-Chapter Progressive Curriculum (Official Source Mapping)
-1. d01_minimal_agent (~60 lines): Minimal OpenAI-compatible Agent loop + bash tool -> `packages/client/chat-openai/`, `packages/shell/shell-local/`
-2. d02_plugin_kernel (~35 new lines): Hot-pluggable `ctx` plugin box with LIFO cleanup ledger (`unplug()`) -> `packages/core/scope/`, `packages/core/tools/`, `packages/core/system-prompt/`
-3. d03_multi_tools (~15 new lines): `read_file` plugin + dynamic system prompt composition -> `packages/core/system-prompt/`, `packages/tool/read/`
-4. d04_permission_hooks (~35 new lines): Pre-execution permission guard with human `y/n` approval -> `packages/permission/permission/`, `packages/permission/policy/`
-5. d05_session_branch (~50 new lines): Git-like append-only `ChatTree` with `/tree`, `/rewind`, `/fork`, `/checkout` -> `packages/session/session/`, `packages/session/session-fs/`
-6. d06_context_compact (~50 new lines): Oversized tool-output disk spill (`read_spill`) + non-destructive `/compact` summary nodes -> `packages/spill/spill-policy/`, `packages/spill/spill-local/`, `packages/compaction/compaction-basic/`
-7. d07_sandbox_switch (~45 new lines): Seam decoupling for hot-switching `local` vs read-only `sandbox` shell execution -> `packages/shell/shell/`, `packages/shell/shell-local/`, `packages/shell/shell-sandbox/`
-8. d08_skills_and_mcp (~70 new lines): On-demand Skill manuals (`load_skill`) + external stdio MCP JSON-RPC server integration -> `packages/skills/skills/`, `packages/mcp/mcp/`
-9. d09_self_evolve (~45 new lines): Self-evolving agent writing `.mjs` plugins and hot-reloading them via dynamic `import()` -> `packages/core/scope/`, `packages/tool/write/`
-10. d10_integrated_harness (~60 lines assembly): Full integrated Harness with `full` / `safe` / `minimal` profile presets -> `packages/harness/`, `packages/profile/`
-
-## Key Differentiators vs Workflow Builders (LangChain / Dify / Coze)
-- Zero black-box frameworks: pure TypeScript + native Node.js, readable in one afternoon
-- Real runnable CLI with Windows/macOS one-click launchers + zero-cost browser simulator
-- Covers every production Agent Harness subsystem: Context Engineering, LIFO Plugin Scope, Permission Hooks, Event-Tree Sessions, Compaction/Spill, Sandbox Isolation, MCP, and Self-Evolution
+## 10-Chapter Progressive Curriculum (Verified 1:1 Official `deepseek-ai/deepseek-harness` Mapping)
+1. d01_minimal_agent (~85 lines): Minimal OpenAI-compatible tool-calling Agent loop + bash -> `packages/core/agent-loop/`, `packages/llm/llm/`, `packages/shell/tool-bash/`
+2. d02_plugin_kernel (~35 new lines): Hot-pluggable `ctx` plugin box with LIFO cleanup ledger (`unplug()`) -> Cordis + `packages/core/scope/`, `packages/core/tools/`, `packages/core/system-prompt/`
+3. d03_multi_tools (~15 new lines): `read_file` plugin + synchronized dynamic system prompt -> `packages/fs/tool-fs/`, `packages/fs/fs-local/`, `packages/core/system-prompt/`
+4. d04_permission_hooks (~22 new lines): Pre-execution permission guard with human `y/n` approval -> `packages/interaction/user-approval/`, `packages/core/tools/`, `packages/interaction/permission-presets/`
+5. d05_session_branch (~75 new lines): Git-like append-only `ChatTree` (`/tree`, `/rewind`, `/fork`, `/checkout`) -> `packages/core/session/`, `packages/session/session-persistence-jsonl/`
+6. d06_context_compact (~50 new lines): Oversized tool-output disk spill (`read_spill`) + non-destructive `/compact` summary cutoff -> `packages/spill/spill-policy/`, `packages/spill/spill-local/`, `packages/compaction/compaction-basic/`
+7. d07_sandbox_switch (~45 new lines): Capability seam hot-switching `local` vs read-only `sandbox` -> `packages/shell/shell/`, `packages/shell/bash-local/`, `packages/shell/bash-sandbox/`, `packages/sandbox/sandbox-policy/`
+8. d08_skills_and_mcp (~65 new lines): Progressive Markdown Skills (`load_skill`) + external stdio JSON-RPC MCP server -> `packages/skill/skill-filesystem/`, `packages/skill/tool-skill/`, `packages/mcp/mcp-client/`, `packages/mcp/mcp-manager/`
+9. d09_self_evolve (~45 new lines): Self-evolving `.mjs` plugins with live dynamic `import()` hot reload -> `packages/extensions/cordis-host-runner/`, `packages/extensions/tool-cordis/`, `packages/boot/hmr/`
+10. d10_integrated_harness (~40 lines assembly): Full integrated Harness with `full` / `safe` / `minimal` profile presets -> `packages/boot/app-boot/`, `packages/bundle/base/`, `packages/bundle/sdk-minimal/`, `packages/preset/agent-preset-registry/`

@@ -22,7 +22,8 @@ interface CodeDiffExplorerProps {
 
 type ViewTab = 'new' | 'diff' | 'full' | 'readme';
 
-const OFFICIAL_REPO_BASE = 'https://github.com/deepseek-ai/deepseek-harness/tree/main/';
+const OFFICIAL_TREE_BASE = 'https://github.com/deepseek-ai/deepseek-harness/tree/master/';
+const OFFICIAL_BLOB_BASE = 'https://github.com/deepseek-ai/deepseek-harness/blob/master/';
 
 interface DiffRow {
   kind: 'added' | 'removed' | 'context' | 'hunk';
@@ -329,7 +330,7 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                   {chapter.officialPackages.map((pkg) => (
                     <a
                       key={pkg}
-                      href={`${OFFICIAL_REPO_BASE}${pkg}`}
+                      href={`${OFFICIAL_TREE_BASE}${pkg}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 font-mono text-indigo-200 transition-colors hover:border-indigo-400/70 hover:bg-indigo-500/20"
@@ -341,7 +342,7 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                   {chapter.officialDocs.map((doc) => (
                     <a
                       key={doc}
-                      href={`${OFFICIAL_REPO_BASE}${doc}`}
+                      href={`${OFFICIAL_BLOB_BASE}${doc}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-emerald-200 transition-colors hover:border-emerald-400/70 hover:bg-emerald-500/20"

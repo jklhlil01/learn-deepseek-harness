@@ -177,7 +177,7 @@ npm run d10:minimal  # 第 10 章：极简评估预设
 
 ### Q1：我想零基础入门 AI Agent 开发 / 找 AI Agent 工程师工作，学完这 10 章能写进简历吗？能讲哪些面试考点？
 
-**完全可以，而且非常抗打。** 相比烂大街的“用 LangChain / Dify 搭个问答机器人”，面试官真正想听的是你**亲手写过 Agent 底层工程（Agent Harness / Context Engineering）**。这 10 章直接覆盖了 2025～2026 年 AI Agent 岗位几乎全部高频面试题：
+**完全可以，而且非常抗打。**（👉 查看完整专题：**[AI Agent 工程师高频面试题 & 源码级回答指南](./docs/INTERVIEW_GUIDE.md)** · **[官方 55 个源码包 1:1 导航地图](./docs/ARCHITECTURE_MAP.md)**）相比烂大街的“用 LangChain / Dify 搭个问答机器人”，面试官真正想听的是你**亲手写过 Agent 底层工程（Agent Harness / Context Engineering）**。这 10 章直接覆盖了 2025～2026 年 AI Agent 岗位几乎全部高频面试题：
 
 | 面试官最爱问的高频问题 | 本仓库对应章节 | 你可以直接讲出的工程亮点 |
 | --- | :---: | --- |

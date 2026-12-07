@@ -16,6 +16,12 @@
     <loc>https://jklhlil01.github.io/learn-deepseek-harness/llms.txt</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jklhlil01.github.io/learn-deepseek-harness/llms-full.txt</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
