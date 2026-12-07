@@ -40,7 +40,7 @@ jobs:
         run: |
           rm -rf pages_out
           mkdir -p pages_out/guide
-          cp web/index.html web/style.css web/app.js web/simulator.js web/chapters.js web/robots.txt web/sitemap.xml web/llms.txt web/llms-full.txt web/d84f9e2a7c1b40e6a35f8c2d91e4b703.txt pages_out/
+          cp web/index.html web/style.css web/app.js web/simulator.js web/chapters.js web/robots.txt web/sitemap.xml web/llms.txt web/llms-full.txt web/d84f9e2a7c1b40e6a35f8c2d91e4b703.txt web/BingSiteAuth.xml pages_out/
           cp docs/assets/preview-terminal.png pages_out/og-preview.png
           cp -r site/dist/. pages_out/guide/
           touch pages_out/.nojekyll
