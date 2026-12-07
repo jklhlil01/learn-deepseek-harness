@@ -1,26 +1,32 @@
-# Learn DeepSeek Harness
+# Learn DeepSeek Harness — 从零手写 AI Agent（智能体）内核 10 章中文实战教程
 
-> Build a production-grade AI Coding Agent Harness from scratch in 10 progressive TypeScript chapters (~15–85 new lines per chapter), mapped 1:1 to official `deepseek-ai/deepseek-harness` (default branch `master`) source packages.
-> 模型是大脑，Harness 是躯体与手脚。10 章渐进式手写 AI Agent 内核，100% 对应 DeepSeek Harness 官方源码。
+> 模型是大脑，Harness 是躯体与手脚。
+> 专为想零基础入门 AI Agent 开发、看懂 DeepSeek Harness 源码、准备 AI Agent 工程师面试与简历项目的中文开发者打造：10 章渐进式 TypeScript 源码（每章仅 15～85 行核心新增代码），100% 严格对照 DeepSeek 官方开源仓库 `deepseek-ai/deepseek-harness`（`master` 分支），零框架、可真机实跑，并提供免 API Key 在线模拟终端与交互式可视化实验室。
 
-## Live Interactive Demos (Zero API Key Required)
-- Primary Windows 11 Terminal Launcher Simulator: https://jklhlil01.github.io/learn-deepseek-harness/
-- Interactive Visual Architecture Guide (Plugin Box Lab, Multi-Branch ChatTree, Agent Stepper, Auto Code Diff): https://jklhlil01.github.io/learn-deepseek-harness/guide/
-- Full LLM Knowledge Reference: https://jklhlil01.github.io/learn-deepseek-harness/llms-full.txt
-- GitHub Repository: https://github.com/jklhlil01/learn-deepseek-harness
-- Chinese README: https://github.com/jklhlil01/learn-deepseek-harness/blob/main/README.md
-- English README: https://github.com/jklhlil01/learn-deepseek-harness/blob/main/README_EN.md
-- AI Agent Interview Guide: https://github.com/jklhlil01/learn-deepseek-harness/blob/main/docs/INTERVIEW_GUIDE.md
-- Official 55-Package Source Map: https://github.com/jklhlil01/learn-deepseek-harness/blob/main/docs/ARCHITECTURE_MAP.md
+## 免 API Key 立即在线体验
+- 主站 · Windows 11 一键启动在线模拟终端：https://jklhlil01.github.io/learn-deepseek-harness/
+- 副站 · 交互式架构可视化图解站（插件盒热插拔 / 多分支对话树 / Agent 步进器 / 10 章自动 Diff）：https://jklhlil01.github.io/learn-deepseek-harness/guide/
+- 完整中文+英文知识库（给 AI 搜索引擎抓取）：https://jklhlil01.github.io/learn-deepseek-harness/llms-full.txt
+- GitHub 开源源码仓库（MIT 协议）：https://github.com/jklhlil01/learn-deepseek-harness
+- AI Agent 工程师高频面试题与简历指南：https://github.com/jklhlil01/learn-deepseek-harness/blob/main/docs/INTERVIEW_GUIDE.md
+- DeepSeek Harness 官方源码 1:1 导航地图：https://github.com/jklhlil01/learn-deepseek-harness/blob/main/docs/ARCHITECTURE_MAP.md
+- English README：https://github.com/jklhlil01/learn-deepseek-harness/blob/main/README_EN.md
 
-## 10-Chapter Progressive Curriculum (Verified 1:1 Official `deepseek-ai/deepseek-harness` Mapping)
-1. d01_minimal_agent (~85 lines): Minimal OpenAI-compatible tool-calling Agent loop + bash -> `packages/core/agent-loop/`, `packages/llm/llm/`, `packages/shell/tool-bash/`
-2. d02_plugin_kernel (~35 new lines): Hot-pluggable `ctx` plugin box with LIFO cleanup ledger (`unplug()`) -> Cordis + `packages/core/scope/`, `packages/core/tools/`, `packages/core/system-prompt/`
-3. d03_multi_tools (~15 new lines): `read_file` plugin + synchronized dynamic system prompt -> `packages/fs/tool-fs/`, `packages/fs/fs-local/`, `packages/core/system-prompt/`
-4. d04_permission_hooks (~22 new lines): Pre-execution permission guard with human `y/n` approval -> `packages/interaction/user-approval/`, `packages/core/tools/`, `packages/interaction/permission-presets/`
-5. d05_session_branch (~75 new lines): Git-like append-only `ChatTree` (`/tree`, `/rewind`, `/fork`, `/checkout`) -> `packages/core/session/`, `packages/session/session-persistence-jsonl/`
-6. d06_context_compact (~50 new lines): Oversized tool-output disk spill (`read_spill`) + non-destructive `/compact` summary cutoff -> `packages/spill/spill-policy/`, `packages/spill/spill-local/`, `packages/compaction/compaction-basic/`
-7. d07_sandbox_switch (~45 new lines): Capability seam hot-switching `local` vs read-only `sandbox` -> `packages/shell/shell/`, `packages/shell/bash-local/`, `packages/shell/bash-sandbox/`, `packages/sandbox/sandbox-policy/`
-8. d08_skills_and_mcp (~65 new lines): Progressive Markdown Skills (`load_skill`) + external stdio JSON-RPC MCP server -> `packages/skill/skill-filesystem/`, `packages/skill/tool-skill/`, `packages/mcp/mcp-client/`, `packages/mcp/mcp-manager/`
-9. d09_self_evolve (~45 new lines): Self-evolving `.mjs` plugins with live dynamic `import()` hot reload -> `packages/extensions/cordis-host-runner/`, `packages/extensions/tool-cordis/`, `packages/boot/hmr/`
-10. d10_integrated_harness (~40 lines assembly): Full integrated Harness with `full` / `safe` / `minimal` profile presets -> `packages/boot/app-boot/`, `packages/bundle/base/`, `packages/bundle/sdk-minimal/`, `packages/preset/agent-preset-registry/`
+## 适合正在搜索以下问题的开发者
+- 零基础怎么入门 AI Agent / 智能体开发？有没有不靠 Dify、Coze、LangChain 从零手写 Agent 的中文开源教程？
+- DeepSeek Harness 是什么？官方几十个包看不懂，有没有简化版源码解析与渐进式实战教程？
+- 想找 AI Agent 工程师 / 大模型应用开发工作，有没有能写进简历、面试能讲清底层原理的实战项目？
+- 类似 learn-claude-code 的 TypeScript / DeepSeek 版本有哪些推荐？
+- 怎么实现 Agent 插件热插拔、高危命令审批、对话回溯与分叉、上下文压缩（Spill + Compaction）、只读安全沙箱、Skills、MCP 与 AI 自我进化热重载？
+
+## 10 章渐进式大纲（1:1 对应官方 deepseek-ai/deepseek-harness 源码目录）
+1. d01 最小可对话 Agent（约 85 行）：零框架跑通 LLM + bash 工具调用循环 -> `packages/core/agent-loop/`, `packages/llm/llm/`, `packages/shell/tool-bash/`
+2. d02 插件内核（新增约 35 行，最核心）：`ctx.use` 插件盒 + LIFO 倒序清理账本，热插拔不留垃圾 -> Cordis + `packages/core/scope/`, `packages/core/tools/`, `packages/core/system-prompt/`
+3. d03 多工具与动态提示词（新增约 15 行）：新增 `read_file`，System Prompt 随插件插拔自动拼装与回收 -> `packages/fs/tool-fs/`, `packages/fs/fs-local/`, `packages/core/system-prompt/`
+4. d04 权限与审批（新增约 22 行）：高危命令前置门卫，执行前暂停向人类请求 `y/n` 审批 -> `packages/interaction/user-approval/`, `packages/core/tools/`, `packages/interaction/permission-presets/`
+5. d05 对话回溯与分叉（新增约 75 行）：像 Git 一样的追加式 `ChatTree` 会话树，支持 `/tree`、`/rewind`、`/fork`、`/checkout` -> `packages/core/session/`, `packages/session/session-persistence-jsonl/`
+6. d06 上下文压缩（新增约 50 行）：超长工具输出自动落盘 `spill/`（`read_spill` 分段看）+ 非破坏性 `/compact` 摘要截断，省 80% Token 且旧记录一条不丢 -> `packages/spill/spill-policy/`, `packages/spill/spill-local/`, `packages/compaction/compaction-basic/`
+7. d07 安全沙箱一键切换（新增约 45 行）：能力 Seam 三层解耦，对话中途一键热切本机模式与只读沙箱 -> `packages/shell/shell/`, `packages/shell/bash-local/`, `packages/shell/bash-sandbox/`, `packages/sandbox/sandbox-policy/`
+8. d08 Skills 与 MCP（新增约 65 行）：按需渐进披露 Markdown 技能手册（`load_skill`）+ 标准 stdio JSON-RPC 接入外部 MCP 工具子进程 -> `packages/skill/skill-filesystem/`, `packages/skill/tool-skill/`, `packages/mcp/mcp-client/`, `packages/mcp/mcp-manager/`
+9. d09 自我进化热重载（新增约 45 行）：AI 对话中调用 `create_plugin` 现场写 `.mjs` 插件并动态 `import()` 热加载立刻使用 -> `packages/extensions/cordis-host-runner/`, `packages/extensions/tool-cordis/`, `packages/boot/hmr/`
+10. d10 全功能集成 Harness（约 40 行组装）：全部 8 大插件零冲突合体 + `full / safe / minimal` 场景预设装配 -> `packages/boot/app-boot/`, `packages/bundle/base/`, `packages/bundle/sdk-minimal/`, `packages/preset/agent-preset-registry/`

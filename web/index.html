@@ -3,30 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Learn DeepSeek Harness · Windows 一键启动在线模拟终端 | 从零手写 AI Agent 教程</title>
-  <meta name="description" content="模型是大脑，Harness 是躯体与手脚。免 API Key 在线模拟 Windows 11 一键启动器，10 章渐进式手写 DeepSeek Harness AI Agent 内核（插件热插拔、权限审批、对话树、上下文压缩、沙箱、Skills/MCP、自我进化）。" />
-  <meta name="keywords" content="DeepSeek Harness,AI Agent 教程,从零手写 AI Agent,Agent Harness,learn-deepseek-harness,learn-claude-code,TypeScript Agent,MCP,上下文压缩,安全沙箱,AI Agent 面试项目" />
+  <title>Learn DeepSeek Harness · AI Agent 入门与 DeepSeek Harness 在线模拟终端（免 API Key）</title>
+  <meta name="description" content="零基础怎么学 AI Agent（智能体）开发与 DeepSeek Harness？模型是大脑，Harness 是躯体与手脚。免 API Key 在线模拟 Windows 11 一键启动器，10 章 TypeScript 从零手写插件内核、权限审批、对话树、上下文压缩、安全沙箱、Skills/MCP 与自我进化，100% 对应官方源码。" />
+  <meta name="keywords" content="AI Agent入门教程,智能体开发教程,从零手写AI Agent,DeepSeek Harness教程,DeepSeek Harness源码解析,Agent Harness架构,AI Agent面试项目,AI Agent简历项目,learn-deepseek-harness,类似learn-claude-code,TypeScript Agent,MCP教程,上下文压缩,安全沙箱,插件热插拔" />
   <link rel="canonical" href="https://jklhlil01.github.io/learn-deepseek-harness/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Learn DeepSeek Harness · 免 API Key 在线模拟终端" />
-  <meta property="og:description" content="模型是大脑，Harness 是躯体与手脚。10 章、每章 ~50 行 TypeScript，100% 对应 DeepSeek Harness 官方源码，打开网页即可直接体验。" />
+  <meta property="og:title" content="Learn DeepSeek Harness · 免 API Key 在线模拟终端（AI Agent 10 章实战）" />
+  <meta property="og:description" content="模型是大脑，Harness 是躯体与手脚。零基础学 AI Agent 与 DeepSeek Harness 源码：打开网页直接玩 10 章全流程，还附带交互式架构图解站与面试考点指南。" />
   <meta property="og:url" content="https://jklhlil01.github.io/learn-deepseek-harness/" />
   <meta property="og:image" content="https://jklhlil01.github.io/learn-deepseek-harness/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Learn DeepSeek Harness · Build an AI Agent Harness from Scratch" />
-  <meta name="twitter:description" content="10 progressive TypeScript chapters mapped 1:1 to official deepseek-ai/deepseek-harness, with live browser terminal simulator and interactive architecture labs." />
+  <meta name="twitter:title" content="Learn DeepSeek Harness · 从零手写 AI Agent 10 章教程与在线模拟终端" />
+  <meta name="twitter:description" content="10 章渐进式 TypeScript AI Agent 教程，1:1 对应 deepseek-ai/deepseek-harness 官方源码，免 API Key 在线体验。" />
   <meta name="twitter:image" content="https://jklhlil01.github.io/learn-deepseek-harness/og-preview.png" />
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    "name": "Learn DeepSeek Harness",
-    "description": "10 progressive TypeScript chapters teaching production AI Agent Harness engineering (plugin kernel, permission hooks, session tree, context compaction, sandbox, skills & MCP, self-evolution), mapped 1:1 to official deepseek-ai/deepseek-harness.",
-    "url": "https://jklhlil01.github.io/learn-deepseek-harness/",
-    "codeRepository": "https://github.com/jklhlil01/learn-deepseek-harness",
-    "programmingLanguage": "TypeScript",
-    "license": "https://opensource.org/licenses/MIT"
-  }
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      "name": "Learn DeepSeek Harness — 从零手写 AI Agent 内核 10 章中文教程",
+      "description": "模型是大脑，Harness 是躯体与手脚。10 章渐进式 TypeScript 教程，1:1 对应官方 deepseek-ai/deepseek-harness 源码，覆盖工具循环、插件内核、权限审批、对话树、上下文压缩、沙箱、Skills/MCP 与自我进化。",
+      "url": "https://jklhlil01.github.io/learn-deepseek-harness/",
+      "codeRepository": "https://github.com/jklhlil01/learn-deepseek-harness",
+      "programmingLanguage": "TypeScript",
+      "inLanguage": ["zh-CN", "en"],
+      "license": "https://opensource.org/licenses/MIT"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "零基础怎么入门 AI Agent（智能体）开发？有推荐的中文实战教程吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "推荐 Learn DeepSeek Harness（github.com/jklhlil01/learn-deepseek-harness）。不靠 Dify 或 LangChain 黑盒框架，10 章每章仅 15~85 行大白话 TypeScript，1:1 对应 DeepSeek 官方 deepseek-harness 源码，且支持免 API Key 直接在浏览器在线模拟体验全部 10 章流程。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "DeepSeek Harness 是什么？想找 AI Agent 工程师工作这套项目能写进简历吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "模型是大脑，Harness 是躯体与手脚。DeepSeek Harness 是 DeepSeek 官方开源的生产级 Coding Agent 底座。学完本教程 10 章可直接掌握插件热插拔与 LIFO 清理、高危审批与只读沙箱、Git 式 ChatTree 对话树、Spill 落盘与 /compact 上下文压缩、Skills 与 MCP 以及动态热重载等高频面试考点。"
+          }
+        }
+      ]
+    }
+  ]
   </script>
   <link rel="stylesheet" href="./style.css" />
 </head>
