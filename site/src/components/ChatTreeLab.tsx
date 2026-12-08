@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   GitBranch,
@@ -14,11 +14,12 @@ import {
   Terminal,
   Lightbulb,
 } from 'lucide-react';
+import { useLang } from '../lib/i18n';
 
 interface TreeNode {
   id: string;
   parentId: string | null;
-  lane: number; // 动态泳道 0, 1, 2, 3...
+  lane: number;
   col: number;
   kind: 'root' | 'turn' | 'spill' | 'summary' | 'deadend';
   title: string;
@@ -29,62 +30,57 @@ interface TreeNode {
 
 const LANE_COLORS = ['#34d399', '#a78bfa', '#38bdf8', '#fb923c', '#f472b6'];
 
-const BASE_NODES: TreeNode[] = [
-  {
-    id: 'root',
-    parentId: null,
-    lane: 0,
-    col: 0,
-    kind: 'root',
-    title: 'root',
-    userAsk: '（会话起点）',
-    aiReply: '初始化 System Prompt 与插件盒。',
-    tokens: 180,
-  },
-  {
-    id: 'n1',
-    parentId: 'root',
-    lane: 0,
-    col: 1,
-    kind: 'turn',
-    title: 'n1 · 查目录',
-    userAsk: '看看根目录和 package.json',
-    aiReply: '发现 d01~d10 共 10 章及 TypeScript 依赖。',
-    tokens: 640,
-  },
-  {
-    id: 'n2',
-    parentId: 'n1',
-    lane: 0,
-    col: 2,
-    kind: 'turn',
-    title: 'n2 · 读 d02',
-    userAsk: '解释插件盒 ctx.use() 原理',
-    aiReply: '装插件自动记入清理账本，unplug() 时倒序清空。',
-    tokens: 820,
-  },
-];
+function baseNodes(en: boolean): TreeNode[] {
+  return [
+    {
+      id: 'root',
+      parentId: null,
+      lane: 0,
+      col: 0,
+      kind: 'root',
+      title: 'root',
+      userAsk: en ? '(Session origin)' : '（会话起点）',
+      aiReply: en ? 'Initialized System Prompt & plugin box.' : '初始化 System Prompt 与插件盒。',
+      tokens: 180,
+    },
+    {
+      id: 'n1',
+      parentId: 'root',
+      lane: 0,
+      col: 1,
+      kind: 'turn',
+      title: en ? 'n1 · List dir' : 'n1 · 查目录',
+      userAsk: en ? 'Check root folder & package.json' : '看看根目录和 package.json',
+      aiReply: en ? 'Found d01–d10 chapters and TypeScript scripts.' : '发现 d01~d10 共 10 章及 TypeScript 依赖。',
+      tokens: 640,
+    },
+    {
+      id: 'n2',
+      parentId: 'n1',
+      lane: 0,
+      col: 2,
+      kind: 'turn',
+      title: en ? 'n2 · Read d02' : 'n2 · 读 d02',
+      userAsk: en ? 'Explain ctx.use() plugin kernel' : '解释插件盒 ctx.use() 原理',
+      aiReply: en ? 'Mounting records a cleanup ledger; unplug() clears it in LIFO order.' : '装插件自动记入清理账本，unplug() 时倒序清空。',
+      tokens: 820,
+    },
+  ];
+}
 
-// 3 个一键预设演示场景，让新手 10 秒看懂对话树全部精髓
-function presetForkDemo(): {
-  nodes: TreeNode[];
-  branches: Record<string, string>;
-  current: string;
-  selected: string;
-  explain: string;
-} {
+function presetForkDemo(en: boolean) {
   return {
     nodes: [
-      ...BASE_NODES,
+      ...baseNodes(en),
       {
         id: 'n3',
         parentId: 'root',
         lane: 1,
         col: 1,
-        kind: 'turn',
-        title: 'n3 · 方案B',
-        userAsk: '（alt 分支）改用只读沙箱检查 d07',
-        aiReply: '已切到 sandbox 模式，只允许只读命令。',
+        kind: 'turn' as const,
+        title: en ? 'n3 · Plan B' : 'n3 · 方案B',
+        userAsk: en ? '(alt branch) Switch to read-only sandbox for d07' : '（alt 分支）改用只读沙箱检查 d07',
+        aiReply: en ? 'Switched to sandbox mode — read-only queries allowed.' : '已切到 sandbox 模式，只允许只读命令。',
         tokens: 710,
       },
       {
@@ -92,10 +88,10 @@ function presetForkDemo(): {
         parentId: 'n3',
         lane: 1,
         col: 2,
-        kind: 'turn',
-        title: 'n4 · 测拦截',
-        userAsk: '测试写文件是否被拦截',
-        aiReply: 'mkdir 已被只读沙箱直接拒绝，硬盘安全！',
+        kind: 'turn' as const,
+        title: en ? 'n4 · Test block' : 'n4 · 测拦截',
+        userAsk: en ? 'Test whether mkdir is blocked' : '测试写文件是否被拦截',
+        aiReply: en ? 'mkdir was blocked by the read-only sandbox!' : 'mkdir 已被只读沙箱直接拒绝，硬盘安全！',
         tokens: 680,
       },
       {
@@ -103,40 +99,35 @@ function presetForkDemo(): {
         parentId: 'n2',
         lane: 2,
         col: 3,
-        kind: 'turn',
-        title: 'n5 · 实验分支',
-        userAsk: '（exp 分支）尝试给 d02 加前置门卫',
-        aiReply: '已在 exp 分支单独测试 approval，不影响 main。',
+        kind: 'turn' as const,
+        title: en ? 'n5 · Exp fork' : 'n5 · 实验分支',
+        userAsk: en ? '(exp branch) Try adding approval guard to d02' : '（exp 分支）尝试给 d02 加前置门卫',
+        aiReply: en ? 'Tested approval in exp without touching main.' : '已在 exp 分支单独测试 approval，不影响 main。',
         tokens: 750,
       },
     ],
     branches: { main: 'n2', alt: 'n4', exp: 'n5' },
     current: 'alt',
     selected: 'n4',
-    explain:
-      '演示①【平行宇宙 /fork】：同一棵树同时长出 main、alt、exp 三条互不干扰的分支！切分支时，模型只能看到当前分支沿途的历史，绝不串台。',
+    explain: en
+      ? 'Demo ① [Parallel /fork]: One tree holds 3 isolated branches (main, alt, exp). Switching branches only sends that branch’s path to the LLM!'
+      : '演示①【平行宇宙 /fork】：同一棵树同时长出 main、alt、exp 三条互不干扰的分支！切分支时，模型只能看到当前分支沿途的历史，绝不串台。',
   };
 }
 
-function presetRewindDemo(): {
-  nodes: TreeNode[];
-  branches: Record<string, string>;
-  current: string;
-  selected: string;
-  explain: string;
-} {
+function presetRewindDemo(en: boolean) {
   return {
     nodes: [
-      ...BASE_NODES,
+      ...baseNodes(en),
       {
         id: 'n3',
         parentId: 'n2',
         lane: 0,
         col: 3,
-        kind: 'deadend',
-        title: 'n3 · 改崩了',
-        userAsk: '激进重构所有工具调用逻辑',
-        aiReply: '⚠️ 改完报错一堆，这条思路走偏了……',
+        kind: 'deadend' as const,
+        title: en ? 'n3 · Broke it' : 'n3 · 改崩了',
+        userAsk: en ? 'Rewrite all tool execution aggressively' : '激进重构所有工具调用逻辑',
+        aiReply: en ? '⚠️ Broke multiple tests — wrong direction.' : '⚠️ 改完报错一堆，这条思路走偏了……',
         tokens: 920,
       },
       {
@@ -144,40 +135,35 @@ function presetRewindDemo(): {
         parentId: 'n2',
         lane: 1,
         col: 3,
-        kind: 'turn',
-        title: 'n4 · 正确新路',
-        userAsk: '（/rewind n2 后重问）只新增一个独立门卫插件',
-        aiReply: '✅ 原代码一行未改，门卫插件完美生效！',
+        kind: 'turn' as const,
+        title: en ? 'n4 · Clean path' : 'n4 · 正确新路',
+        userAsk: en ? '(After /rewind n2) Add an isolated guard plugin instead' : '（/rewind n2 后重问）只新增一个独立门卫插件',
+        aiReply: en ? '✅ Zero edits to core loop; guard plugin works cleanly!' : '✅ 原代码一行未改，门卫插件完美生效！',
         tokens: 740,
       },
     ],
     branches: { main: 'n4' },
     current: 'main',
     selected: 'n3',
-    explain:
-      '演示②【时光倒流 /rewind】：AI 在 n3 走偏改崩了！我们执行 /rewind n2 把 HEAD 拉回 n2，再走出正确的 n4。注意：走偏的 n3 依然灰化留在树上备查，但不再发给模型！',
+    explain: en
+      ? 'Demo ② [Time-Travel /rewind]: AI broke things at n3. Running /rewind n2 moves HEAD back to n2 and continues on n4 — n3 stays archived on disk but is no longer sent to the model!'
+      : '演示②【时光倒流 /rewind】：AI 在 n3 走偏改崩了！我们执行 /rewind n2 把 HEAD 拉回 n2，再走出正确的 n4。注意：走偏的 n3 依然灰化留在树上备查，但不再发给模型！',
   };
 }
 
-function presetCompactDemo(): {
-  nodes: TreeNode[];
-  branches: Record<string, string>;
-  current: string;
-  selected: string;
-  explain: string;
-} {
+function presetCompactDemo(en: boolean) {
   return {
     nodes: [
-      ...BASE_NODES,
+      ...baseNodes(en),
       {
         id: 'n3',
         parentId: 'n2',
         lane: 0,
         col: 3,
-        kind: 'spill',
-        title: 'n3 · Spill转存',
-        userAsk: '递归列出 node_modules 所有文件',
-        aiReply: '输出 18,400 字超限 → 自动存 spill/out_1_bash.txt，仅留 300 字预览！',
+        kind: 'spill' as const,
+        title: en ? 'n3 · Disk Spill' : 'n3 · Spill转存',
+        userAsk: en ? 'Recursively list all files in node_modules' : '递归列出 node_modules 所有文件',
+        aiReply: en ? '18,400 chars spilled to spill/out_1_bash.txt; only 300-char preview kept!' : '输出 18,400 字超限 → 自动存 spill/out_1_bash.txt，仅留 300 字预览！',
         tokens: 210,
       },
       {
@@ -185,10 +171,10 @@ function presetCompactDemo(): {
         parentId: 'n3',
         lane: 0,
         col: 4,
-        kind: 'turn',
-        title: 'n4 · 深入排查',
-        userAsk: '结合 package.json 分析所有依赖作用',
-        aiReply: '梳理完毕：tsx 负责跑 TS，typescript 负责类型检查……',
+        kind: 'turn' as const,
+        title: en ? 'n4 · Analyze' : 'n4 · 深入排查',
+        userAsk: en ? 'Inspect all dev dependencies in package.json' : '结合 package.json 分析所有依赖作用',
+        aiReply: en ? 'Reviewed tsx, typescript, esbuild, @types/node.' : '梳理完毕：tsx 负责跑 TS，typescript 负责类型检查……',
         tokens: 1120,
       },
       {
@@ -196,10 +182,10 @@ function presetCompactDemo(): {
         parentId: 'n4',
         lane: 0,
         col: 5,
-        kind: 'summary',
-        title: '★ n5 压缩摘要',
-        userAsk: '执行 /compact',
-        aiReply: '【历史摘要】已完成目录分析、d02 原理梳理、node_modules 落盘与依赖总结。',
+        kind: 'summary' as const,
+        title: en ? '★ n5 Summary' : '★ n5 压缩摘要',
+        userAsk: en ? 'Run /compact' : '执行 /compact',
+        aiReply: en ? '[Summary] Inspected directory, d02 plugin box, spilled node_modules & deps.' : '【历史摘要】已完成目录分析、d02 原理梳理、node_modules 落盘与依赖总结。',
         tokens: 260,
       },
       {
@@ -207,37 +193,26 @@ function presetCompactDemo(): {
         parentId: 'n5',
         lane: 0,
         col: 6,
-        kind: 'turn',
-        title: 'n6 · 继续轻装聊',
-        userAsk: '刚才查的主要依赖包有哪些？',
-        aiReply: '依据 ★n5 摘要直接精准回答：tsx、typescript 等，上下文极轻量！',
+        kind: 'turn' as const,
+        title: en ? 'n6 · Light chat' : 'n6 · 继续轻装聊',
+        userAsk: en ? 'What were the main packages we found?' : '刚才查的主要依赖包有哪些？',
+        aiReply: en ? 'Recalled directly from ★n5 summary: tsx, typescript, esbuild!' : '依据 ★n5 摘要直接精准回答：tsx、typescript 等，上下文极轻量！',
         tokens: 340,
       },
     ],
     branches: { main: 'n6' },
     current: 'main',
     selected: 'n5',
-    explain:
-      '演示③【Spill 转存 + /compact 压缩】：树上 7 个节点一条没删！但遇到 ★n5 压缩摘要后，前面 root~n4（共 2,970 tokens）全部归档不发，本次只发 n5+n6（600 tokens），立省 83% 上下文！',
+    explain: en
+      ? 'Demo ③ [Spill + /compact]: All 7 nodes remain intact on disk! After ★n5 Summary, root–n4 (2,970 tokens) are archived at 0 cost — only n5+n6 (600 tokens) are sent, saving 83% context!'
+      : '演示③【Spill 转存 + /compact 压缩】：树上 7 个节点一条没删！但遇到 ★n5 压缩摘要后，前面 root~n4（共 2,970 tokens）全部归档不发，本次只发 n5+n6（600 tokens），立省 83% 上下文！',
   };
 }
-
-const SAMPLE_TURNS = [
-  { title: '分析架构', ask: '画一下插件盒和主循环的关系', reply: '主循环只管调模型和工具，插件盒负责热插拔。', tokens: 720 },
-  { title: '写单元测试', ask: '给 ChatTree 补边界测试', reply: '已覆盖 fork、rewind、compact 三种场景。', tokens: 810 },
-  { title: '性能排查', ask: '检查上下文是否会爆窗', reply: '建议开启 spill 落盘和自动 /compact。', tokens: 690 },
-  { title: '对比官方', ask: '对照 deepseek-harness 官方包', reply: '对应 packages/session/session/ 与 compaction-basic/。', tokens: 760 },
-];
 
 const BRANCH_NAMES = ['alt', 'exp', 'fix', 'v2', 'idea'];
 const TOKEN_BUDGET = 4000;
 
-// 生成和 d05/d06 终端一模一样的 ASCII /tree 文本
-function renderAsciiTree(
-  nodes: TreeNode[],
-  branches: Record<string, string>,
-  currentBranch: string,
-): string[] {
+function renderAsciiTree(nodes: TreeNode[], branches: Record<string, string>, currentBranch: string, en: boolean): string[] {
   const childrenMap = new Map<string | null, TreeNode[]>();
   for (const n of nodes) {
     const arr = childrenMap.get(n.parentId) ?? [];
@@ -250,7 +225,7 @@ function renderAsciiTree(
     if (!node) return;
     const tags = Object.entries(branches)
       .filter(([, hid]) => hid === id)
-      .map(([b]) => (b === currentBranch ? `*${b}(当前)` : `[${b}]`))
+      .map(([b]) => (b === currentBranch ? (en ? `*${b}(HEAD)` : `*${b}(当前)`) : `[${b}]`))
       .join(' ');
     const prefix = depth === 0 ? '' : `${'  '.repeat(depth - 1)}└─ `;
     lines.push(`${prefix}${node.title}${tags ? `  ← ${tags}` : ''}`);
@@ -263,7 +238,10 @@ function renderAsciiTree(
 }
 
 export function ChatTreeLab() {
-  const init = presetForkDemo();
+  const { lang, isEn, t } = useLang();
+  const [presetKey, setPresetKey] = useState<'fork' | 'rewind' | 'compact'>('fork');
+
+  const init = presetForkDemo(isEn);
   const [nodes, setNodes] = useState<TreeNode[]>(init.nodes);
   const [branches, setBranches] = useState<Record<string, string>>(init.branches);
   const [currentBranch, setCurrentBranch] = useState<string>(init.current);
@@ -271,11 +249,21 @@ export function ChatTreeLab() {
   const [customInput, setCustomInput] = useState<string>('');
   const [statusBanner, setStatusBanner] = useState<string>(init.explain);
 
+  useEffect(() => {
+    const fn = presetKey === 'rewind' ? presetRewindDemo : presetKey === 'compact' ? presetCompactDemo : presetForkDemo;
+    const p = fn(isEn);
+    setNodes(p.nodes);
+    setBranches(p.branches);
+    setCurrentBranch(p.current);
+    setSelectedId(p.selected);
+    setStatusBanner(p.explain);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   const headId = branches[currentBranch] ?? 'root';
   const selectedNode = nodeMap.get(selectedId) ?? nodeMap.get(headId) ?? nodes[0];
 
-  // 计算当前分支路径 root -> ... -> head
   const pathToHead: TreeNode[] = [];
   let cur: TreeNode | undefined = nodeMap.get(headId);
   while (cur) {
@@ -302,8 +290,10 @@ export function ChatTreeLab() {
   const totalBranchTokens = pathToHead.reduce((s, n) => s + n.tokens, 0);
   const tokenPct = Math.min(100, Math.round((activeTokens / TOKEN_BUDGET) * 100));
 
-  const loadPreset = (fn: typeof presetForkDemo) => {
-    const p = fn();
+  const loadPreset = (key: 'fork' | 'rewind' | 'compact') => {
+    setPresetKey(key);
+    const fn = key === 'rewind' ? presetRewindDemo : key === 'compact' ? presetCompactDemo : presetForkDemo;
+    const p = fn(isEn);
     setNodes(p.nodes);
     setBranches(p.branches);
     setCurrentBranch(p.current);
@@ -313,13 +303,10 @@ export function ChatTreeLab() {
 
   const nextId = () => `n${nodes.length}`;
 
-  // 找一个不重叠的 (lane, col) 放置新节点
   const allocatePosition = (parent: TreeNode, preferNewLane: boolean): { lane: number; col: number } => {
     const col = parent.col + 1;
     const occupied = (l: number, c: number) => nodes.some((n) => n.lane === l && n.col === c);
-    if (!preferNewLane && !occupied(parent.lane, col)) {
-      return { lane: parent.lane, col };
-    }
+    if (!preferNewLane && !occupied(parent.lane, col)) return { lane: parent.lane, col };
     const maxLane = Math.max(...nodes.map((n) => n.lane));
     for (let l = preferNewLane ? 1 : parent.lane; l <= maxLane + 1; l++) {
       if (!occupied(l, col)) return { lane: l, col };
@@ -327,15 +314,27 @@ export function ChatTreeLab() {
     return { lane: maxLane + 1, col };
   };
 
+  const sampleTurns = isEn
+    ? [
+        { title: 'Arch check', ask: 'Explain plugin box vs main loop', reply: 'Main loop calls LLM/tools; plugin box handles hot-swap.', tokens: 720 },
+        { title: 'Unit tests', ask: 'Add ChatTree edge-case tests', reply: 'Covered fork, rewind, and compact scenarios.', tokens: 810 },
+        { title: 'Token check', ask: 'Check if context might overflow', reply: 'Enable spill and /compact for long runs.', tokens: 690 },
+      ]
+    : [
+        { title: '分析架构', ask: '画一下插件盒和主循环的关系', reply: '主循环只管调模型和工具，插件盒负责热插拔。', tokens: 720 },
+        { title: '写单元测试', ask: '给 ChatTree 补边界测试', reply: '已覆盖 fork、rewind、compact 三种场景。', tokens: 810 },
+        { title: '性能排查', ask: '检查上下文是否会爆窗', reply: '建议开启 spill 落盘和自动 /compact。', tokens: 690 },
+      ];
+
   const addTurn = (customAsk?: string) => {
     const parent = nodeMap.get(headId)!;
     if (parent.col >= 6) {
-      setStatusBanner(`当前分支 "${currentBranch}" 已经够长啦，试试点 /compact 压缩或切别的分支！`);
+      setStatusBanner(t(`当前分支 "${currentBranch}" 已经够长啦，试试点 /compact 压缩或切别的分支！`, `Branch "${currentBranch}" is full — try /compact or switch branches!`));
       return;
     }
-    const sample = SAMPLE_TURNS[nodes.length % SAMPLE_TURNS.length];
+    const sample = sampleTurns[nodes.length % sampleTurns.length];
     const ask = customAsk?.trim() || sample.ask;
-    const titleShort = customAsk?.trim() ? customAsk.trim().slice(0, 6) : sample.title;
+    const titleShort = customAsk?.trim() ? customAsk.trim().slice(0, 8) : sample.title;
     const id = nextId();
     const pos = allocatePosition(parent, false);
     const created: TreeNode = {
@@ -346,24 +345,25 @@ export function ChatTreeLab() {
       kind: 'turn',
       title: `${id} · ${titleShort}`,
       userAsk: ask,
-      aiReply: customAsk?.trim() ? `已结合当前分支 "${currentBranch}" 历史回答你的问题：「${ask}」` : sample.reply,
+      aiReply: customAsk?.trim()
+        ? t(`已结合当前分支 "${currentBranch}" 历史回答你的问题：「${ask}」`, `Answered "${ask}" using context from branch "${currentBranch}".`)
+        : sample.reply,
       tokens: sample.tokens,
     };
     setNodes((prev) => [...prev, created]);
     setBranches((prev) => ({ ...prev, [currentBranch]: id }));
     setSelectedId(id);
     setCustomInput('');
-    setStatusBanner(`已在分支 "${currentBranch}" 追加节点 ${id}（+${sample.tokens} tokens），只追加、不改旧节点！`);
+    setStatusBanner(t(`已在分支 "${currentBranch}" 追加节点 ${id}（+${sample.tokens} tokens），只追加、不改旧节点！`, `Appended node ${id} (+${sample.tokens} tokens) to "${currentBranch}" — append-only, zero mutation!`));
   };
 
   const forkFromSelected = () => {
     const base = selectedNode;
     if (Object.keys(branches).length >= 5) {
-      setStatusBanner('演示分支已达 5 条上限，可点击「重置」或切到已有分支继续玩！');
+      setStatusBanner(t('演示分支已达 5 条上限，可点击「重置」或切到已有分支继续玩！', 'Reached 5 demo branches — click Reset or switch branches!'));
       return;
     }
-    const newBranchName =
-      BRANCH_NAMES.find((b) => !branches[b]) ?? `b${Object.keys(branches).length}`;
+    const newBranchName = BRANCH_NAMES.find((b) => !branches[b]) ?? `b${Object.keys(branches).length}`;
     const id = nextId();
     const pos = allocatePosition(base, true);
     const created: TreeNode = {
@@ -372,32 +372,28 @@ export function ChatTreeLab() {
       lane: pos.lane,
       col: pos.col,
       kind: 'turn',
-      title: `${id} · ${newBranchName}起点`,
-      userAsk: `从 ${base.id} 分叉出新思路 (${newBranchName})`,
-      aiReply: `已继承 ${base.id} 之前的上下文，开启独立平行分支 "${newBranchName}"！`,
+      title: `${id} · ${newBranchName}`,
+      userAsk: t(`从 ${base.id} 分叉出新思路 (${newBranchName})`, `Forked new path (${newBranchName}) from ${base.id}`),
+      aiReply: t(`已继承 ${base.id} 之前的上下文，开启独立平行分支 "${newBranchName}"！`, `Inherited context up to ${base.id} on isolated branch "${newBranchName}".`),
       tokens: 650,
     };
     setNodes((prev) => [...prev, created]);
     setBranches((prev) => ({ ...prev, [newBranchName]: id }));
     setCurrentBranch(newBranchName);
     setSelectedId(id);
-    setStatusBanner(
-      `已执行 /fork ${newBranchName} ${base.id}：从节点 ${base.id} 长出全新分支 "${newBranchName}"，原有分支纹丝不动！`,
-    );
+    setStatusBanner(t(`已执行 /fork ${newBranchName} ${base.id}：从节点 ${base.id} 长出全新分支 "${newBranchName}"，原有分支纹丝不动！`, `Ran /fork ${newBranchName} ${base.id}: created branch "${newBranchName}" without touching existing branches!`));
   };
 
   const rewindToSelected = () => {
     const target = selectedNode;
     setBranches((prev) => ({ ...prev, [currentBranch]: target.id }));
-    setStatusBanner(
-      `已执行 /rewind ${target.id}：分支 "${currentBranch}" 的 HEAD 已倒回到 ${target.id}！后面的旧节点仍保留在树上，但不会再发给模型。`,
-    );
+    setStatusBanner(t(`已执行 /rewind ${target.id}：分支 "${currentBranch}" 的 HEAD 已倒回到 ${target.id}！后面的旧节点仍保留在树上，但不会再发给模型。`, `Ran /rewind ${target.id}: moved HEAD of "${currentBranch}" back to ${target.id}. Later nodes remain on disk but are excluded from context.`));
   };
 
   const triggerSpill = () => {
     const parent = nodeMap.get(headId)!;
     if (parent.col >= 6) {
-      setStatusBanner('当前分支已达演示长度，点 /compact 或重置后再试！');
+      setStatusBanner(t('当前分支已达演示长度，点 /compact 或重置后再试！', 'Branch reached demo width — click /compact or Reset!'));
       return;
     }
     const id = nextId();
@@ -408,25 +404,25 @@ export function ChatTreeLab() {
       lane: pos.lane,
       col: pos.col,
       kind: 'spill',
-      title: `${id} · Spill转存`,
-      userAsk: '列出 node_modules 下全部文件',
-      aiReply: '原始输出 18,400 字 → 自动存盘 spill/out_1_bash.txt，只把 300 字预览放进上下文！',
+      title: `${id} · Spill`,
+      userAsk: t('列出 node_modules 下全部文件', 'List all files under node_modules'),
+      aiReply: t('原始输出 18,400 字 → 自动存盘 spill/out_1_bash.txt，只把 300 字预览放进上下文！', '18,400 chars spilled to spill/out_1_bash.txt; only a 300-char preview enters context!'),
       tokens: 190,
     };
     setNodes((prev) => [...prev, created]);
     setBranches((prev) => ({ ...prev, [currentBranch]: id }));
     setSelectedId(id);
-    setStatusBanner('触发 Spill 自动转存：原 4,600 tokens 长输出已落盘，本次仅占 190 tokens，AI 想看细节随时调 read_spill！');
+    setStatusBanner(t('触发 Spill 自动转存：原 4,600 tokens 长输出已落盘，本次仅占 190 tokens，AI 想看细节随时调 read_spill！', 'Disk spill triggered: 4,600-token output saved to disk, using only 190 tokens in context (readable via read_spill)!'));
   };
 
   const triggerCompact = () => {
     if (activeContextNodes.length <= 1) {
-      setStatusBanner('当前有效上下文只有 1 条，已经是最精简状态！');
+      setStatusBanner(t('当前有效上下文只有 1 条，已经是最精简状态！', 'Active context already has just 1 node!'));
       return;
     }
     const parent = nodeMap.get(headId)!;
     if (parent.col >= 6) {
-      setStatusBanner('分支已达画布右侧边界，点击「一键演示③」或「重置」继续体验！');
+      setStatusBanner(t('分支已达画布右侧边界，点击「一键演示③」或「重置」继续体验！', 'Reached canvas edge — click Demo ③ or Reset!'));
       return;
     }
     const id = nextId();
@@ -437,28 +433,25 @@ export function ChatTreeLab() {
       lane: pos.lane,
       col: pos.col,
       kind: 'summary',
-      title: `★ ${id} 压缩摘要`,
-      userAsk: '执行 /compact',
-      aiReply: `已把前面 ${activeContextNodes.length} 条记录浓缩成 1 条摘要；旧节点一条没删，全留在树上！`,
+      title: isEn ? `★ ${id} Summary` : `★ ${id} 压缩摘要`,
+      userAsk: t('执行 /compact', 'Run /compact'),
+      aiReply: t(`已把前面 ${activeContextNodes.length} 条记录浓缩成 1 条摘要；旧节点一条没删，全留在树上！`, `Compacted ${activeContextNodes.length} entries into 1 summary; zero old nodes deleted!`),
       tokens: 260,
     };
     setNodes((prev) => [...prev, created]);
     setBranches((prev) => ({ ...prev, [currentBranch]: id }));
     setSelectedId(id);
-    setStatusBanner(
-      `已执行 /compact：生成 ★ 压缩摘要 ${id}！前面 ${activeContextNodes.length} 个旧节点变成虚线「已归档」，下次发给模型只需 260 tokens！`,
-    );
+    setStatusBanner(t(`已执行 /compact：生成 ★ 压缩摘要 ${id}！前面 ${activeContextNodes.length} 个旧节点变成虚线「已归档」，下次发给模型只需 260 tokens！`, `Ran /compact: created ★ Summary ${id}! ${activeContextNodes.length} old nodes are archived at 0 cost — only 260 tokens sent next turn!`));
   };
 
   const resetEmpty = () => {
-    setNodes(BASE_NODES);
+    setNodes(baseNodes(isEn));
     setBranches({ main: 'n2' });
     setCurrentBranch('main');
     setSelectedId('n2');
-    setStatusBanner('已重置为干净的初始树（main: root → n1 → n2），你可以从任意节点自由分叉！');
+    setStatusBanner(t('已重置为干净的初始树（main: root → n1 → n2），你可以从任意节点自由分叉！', 'Reset to clean base tree (main: root → n1 → n2). Click any node to fork or rewind!'));
   };
 
-  // 动态计算画布宽高（支持 1~5 条任意分叉泳道！）
   const maxLane = Math.max(1, ...nodes.map((n) => n.lane));
   const maxCol = Math.max(4, ...nodes.map((n) => n.col));
   const colGap = 148;
@@ -469,12 +462,12 @@ export function ChatTreeLab() {
   const svgWidth = padX * 2 + maxCol * colGap;
   const svgHeight = padY * 2 + maxLane * laneGap;
 
-  const asciiTreeLines = renderAsciiTree(nodes, branches, currentBranch);
+  const asciiTreeLines = renderAsciiTree(nodes, branches, currentBranch, isEn);
   const selectedStatus = activeContextIds.has(selectedNode.id)
-    ? { label: '✅ 会发给模型（有效上下文）', cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' }
+    ? { label: t('✅ 会发给模型（有效上下文）', '✅ Sent to LLM (Active Context)'), cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' }
     : archivedIds.has(selectedNode.id)
-    ? { label: '📦 已归档（磁盘保留，占 0 Token）', cls: 'bg-amber-500/20 text-amber-200 border-amber-400/40' }
-    : { label: '👻 不在当前分支（平行宇宙或已回溯）', cls: 'bg-slate-800 text-slate-300 border-slate-700' };
+    ? { label: t('📦 已归档（磁盘保留，占 0 Token）', '📦 Archived on Disk (0 Tokens)'), cls: 'bg-amber-500/20 text-amber-200 border-amber-400/40' }
+    : { label: t('👻 不在当前分支（平行宇宙或已回溯）', '👻 Other Branch / Rewound'), cls: 'bg-slate-800 text-slate-300 border-slate-700' };
 
   return (
     <section id="chat-tree" className="scroll-mt-20 py-14">
@@ -483,50 +476,55 @@ export function ChatTreeLab() {
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
               <GitBranch className="h-3.5 w-3.5" />
-              <span>交互实验室 02 · 对应 d05 / d06</span>
+              <span>{t('交互实验室 02 · 对应 d05 / d06', 'Interactive Lab 02 · Chapters d05 / d06')}</span>
             </div>
             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              对话树 & 上下文压缩交互图（像 Git 一样管理聊天记录）
+              {t('对话树 & 上下文压缩交互图（像 Git 一样管理聊天记录）', 'Git-Like Session Tree & Context Compaction Visualizer')}
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
-              普通聊天软件是一条死胡同数组；DeepSeek Harness 用一棵<strong className="text-emerald-300">只追加不删改的树</strong>保存每句话——可随时点任意节点分叉、倒带、压缩。
+              {isEn ? (
+                <>
+                  Regular chatbots trap history in a flat array; DeepSeek Harness uses an <strong className="text-emerald-300">append-only tree</strong> so you can fork, rewind, and compact any node safely.
+                </>
+              ) : (
+                <>
+                  普通聊天软件是一条死胡同数组；DeepSeek Harness 用一棵<strong className="text-emerald-300">只追加不删改的树</strong>保存每句话——可随时点任意节点分叉、倒带、压缩。
+                </>
+              )}
             </p>
           </div>
 
-          {/* 3 个一键场景演示按钮 */}
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => loadPreset(presetForkDemo)}
+              onClick={() => loadPreset('fork')}
               className="rounded-lg border border-violet-400/40 bg-violet-500/15 px-3 py-1.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25 hover:text-white"
             >
-              ① 演示多分支 /fork
+              {t('① 演示多分支 /fork', '① Multi-Branch /fork')}
             </button>
             <button
               type="button"
-              onClick={() => loadPreset(presetRewindDemo)}
+              onClick={() => loadPreset('rewind')}
               className="rounded-lg border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 hover:text-white"
             >
-              ② 演示改崩倒带 /rewind
+              {t('② 演示改崩倒带 /rewind', '② Rewind Mistake /rewind')}
             </button>
             <button
               type="button"
-              onClick={() => loadPreset(presetCompactDemo)}
+              onClick={() => loadPreset('compact')}
               className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 hover:text-white"
             >
-              ③ 演示 Spill + /compact 省 80%
+              {t('③ 演示 Spill + /compact 省 80%', '③ Spill + /compact Save 80%')}
             </button>
           </div>
         </div>
 
         <div className="glass-card overflow-hidden rounded-2xl p-5 sm:p-6">
-          {/* 顶部白话说明条 */}
           <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-100">
             <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
             <span className="leading-5">{statusBanner}</span>
           </div>
 
-          {/* 操作工具栏：发消息 + 针对选中节点操作 + 切换分支 */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <form
@@ -540,7 +538,7 @@ export function ChatTreeLab() {
                   type="text"
                   value={customInput}
                   onChange={(e) => setCustomInput(e.target.value)}
-                  placeholder="输入任意问题，或直接点追加..."
+                  placeholder={t('输入任意问题，或直接点追加...', 'Type any message or click append...')}
                   className="w-48 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-400 sm:w-56"
                 />
                 <button
@@ -548,7 +546,7 @@ export function ChatTreeLab() {
                   className="inline-flex items-center gap-1 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  在 {currentBranch} 发消息
+                  {t(`在 ${currentBranch} 发消息`, `Append to ${currentBranch}`)}
                 </button>
               </form>
 
@@ -556,10 +554,9 @@ export function ChatTreeLab() {
                 type="button"
                 onClick={forkFromSelected}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-violet-400/45 bg-violet-500/15 px-3 py-1.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25 hover:text-white"
-                title="从当前选中的节点分叉出一条全新分支"
               >
                 <GitFork className="h-3.5 w-3.5" />
-                从 {selectedNode.id} 分叉 (/fork)
+                {t(`从 ${selectedNode.id} 分叉 (/fork)`, `Fork from ${selectedNode.id}`)}
               </button>
 
               <button
@@ -568,7 +565,7 @@ export function ChatTreeLab() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 hover:text-white"
               >
                 <Undo2 className="h-3.5 w-3.5" />
-                倒带到 {selectedNode.id} (/rewind)
+                {t(`倒带到 ${selectedNode.id} (/rewind)`, `Rewind to ${selectedNode.id}`)}
               </button>
 
               <button
@@ -577,7 +574,7 @@ export function ChatTreeLab() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-teal-400/45 bg-teal-500/15 px-3 py-1.5 text-xs font-semibold text-teal-200 hover:bg-teal-500/25 hover:text-white"
               >
                 <FileArchive className="h-3.5 w-3.5" />
-                大输出 Spill
+                {t('大输出 Spill', 'Disk Spill')}
               </button>
 
               <button
@@ -586,13 +583,13 @@ export function ChatTreeLab() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/50 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 hover:text-white"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                /compact 摘要
+                {t('/compact 摘要', '/compact Summary')}
               </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-xs">
-                <span className="px-1.5 text-[11px] text-slate-500">切换分支:</span>
+                <span className="px-1.5 text-[11px] text-slate-500">{t('切换分支:', 'Branch:')}</span>
                 {Object.keys(branches).map((b) => (
                   <button
                     key={b}
@@ -600,7 +597,7 @@ export function ChatTreeLab() {
                     onClick={() => {
                       setCurrentBranch(b);
                       setSelectedId(branches[b]);
-                      setStatusBanner(`已执行 /checkout ${b}：当前分支切到 "${b}"，HEAD 指向 ${branches[b]}。`);
+                      setStatusBanner(t(`已执行 /checkout ${b}：当前分支切到 "${b}"，HEAD 指向 ${branches[b]}。`, `Ran /checkout ${b}: switched to branch "${b}" (HEAD = ${branches[b]}).`));
                     }}
                     className={`rounded-md px-2 py-1 font-mono text-xs font-semibold transition-colors ${
                       currentBranch === b
@@ -619,33 +616,32 @@ export function ChatTreeLab() {
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-500 hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                重置
+                {t('重置', 'Reset')}
               </button>
             </div>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-12">
-            {/* 左：交互式多分支 SVG 对话树画布 */}
             <div className="flex flex-col gap-3 lg:col-span-8">
               <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#070b14] p-3">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
-                  <span>💡 点击树上任意节点可选中它，查看详情、从它分叉或倒带到它</span>
+                  <span>{t('💡 点击树上任意节点可选中它，查看详情、从它分叉或倒带到它', '💡 Click any node to inspect it, fork from it, or rewind to it')}</span>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="flex items-center gap-1">
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                      发给模型
+                      {t('发给模型', 'Sent to LLM')}
                     </span>
                     <span className="flex items-center gap-1">
                       <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                      ★ 压缩摘要
+                      {t('★ 压缩摘要', '★ Summary')}
                     </span>
                     <span className="flex items-center gap-1">
                       <span className="h-2.5 w-2.5 rounded-full border border-dashed border-slate-400 bg-slate-700" />
-                      已归档(0 Token)
+                      {t('已归档(0 Token)', 'Archived (0 tok)')}
                     </span>
                     <span className="flex items-center gap-1">
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
-                      改崩/已回溯
+                      {t('改崩/已回溯', 'Rewound')}
                     </span>
                   </div>
                 </div>
@@ -713,11 +709,7 @@ export function ChatTreeLab() {
                       : 'rgba(15, 23, 42, 0.88)';
 
                     return (
-                      <g
-                        key={n.id}
-                        onClick={() => setSelectedId(n.id)}
-                        className="cursor-pointer"
-                      >
+                      <g key={n.id} onClick={() => setSelectedId(n.id)} className="cursor-pointer">
                         {(isHead || isSelected) && (
                           <motion.rect
                             x={x - 62}
@@ -748,15 +740,7 @@ export function ChatTreeLab() {
                           x={x}
                           y={y - 4}
                           textAnchor="middle"
-                          fill={
-                            isSummary
-                              ? '#fde68a'
-                              : isDead
-                              ? '#fda4af'
-                              : isActive
-                              ? '#f8fafc'
-                              : '#94a3b8'
-                          }
+                          fill={isSummary ? '#fde68a' : isDead ? '#fda4af' : isActive ? '#f8fafc' : '#94a3b8'}
                           fontSize="11.5"
                           fontWeight="700"
                           fontFamily="monospace"
@@ -772,9 +756,9 @@ export function ChatTreeLab() {
                           fontFamily="monospace"
                         >
                           {isArchived
-                            ? '已归档(0 sent)'
+                            ? t('已归档(0 sent)', 'archived (0)')
                             : isDead
-                            ? '已回溯跳过'
+                            ? t('已回溯跳过', 'rewound')
                             : `${n.tokens} tok`}
                         </text>
 
@@ -809,12 +793,11 @@ export function ChatTreeLab() {
                 </svg>
               </div>
 
-              {/* 选中节点内容详情 + /tree 终端文本同步对照 */}
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 text-xs">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono font-bold text-sky-300">
-                      选中节点：{selectedNode.title}
+                      {t('选中节点：', 'Selected: ')}{selectedNode.title}
                     </span>
                     <span className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${selectedStatus.cls}`}>
                       {selectedStatus.label}
@@ -822,11 +805,11 @@ export function ChatTreeLab() {
                   </div>
                   <div className="space-y-1.5 text-slate-300">
                     <div>
-                      <span className="font-semibold text-slate-400">问：</span>
+                      <span className="font-semibold text-slate-400">{t('问：', 'User: ')}</span>
                       {selectedNode.userAsk}
                     </div>
                     <div>
-                      <span className="font-semibold text-slate-400">答：</span>
+                      <span className="font-semibold text-slate-400">{t('答：', 'AI: ')}</span>
                       {selectedNode.aiReply}
                     </div>
                   </div>
@@ -835,7 +818,9 @@ export function ChatTreeLab() {
                 <div className="rounded-xl border border-slate-800 bg-[#070a10] p-3.5 font-mono text-[11px]">
                   <div className="mb-1.5 flex items-center gap-1.5 font-sans text-xs font-semibold text-slate-300">
                     <Terminal className="h-3.5 w-3.5 text-emerald-400" />
-                    终端输入 <code className="text-sky-300">/tree</code> 的真实输出对照
+                    {t('终端输入 ', 'Live ')}
+                    <code className="text-sky-300">/tree</code>
+                    {t(' 的真实输出对照', ' terminal output')}
                   </div>
                   <div className="max-h-24 space-y-0.5 overflow-y-auto text-slate-300">
                     {asciiTreeLines.map((l, i) => (
@@ -848,13 +833,12 @@ export function ChatTreeLab() {
               </div>
             </div>
 
-            {/* 右：Token 进度条 + getHistory() 实际发送清单 */}
             <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-950/75 p-4 lg:col-span-4">
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
                   <span className="flex items-center gap-1.5 font-bold text-slate-200">
                     <Eye className="h-3.5 w-3.5 text-emerald-400" />
-                    当前分支发给模型的 Token
+                    {t('当前分支发给模型的 Token', 'Tokens Sent to LLM')}
                   </span>
                   <span className="font-mono font-bold text-emerald-300">
                     {activeTokens} / {TOKEN_BUDGET} ({tokenPct}%)
@@ -874,11 +858,14 @@ export function ChatTreeLab() {
                 {archivedNodes.length > 0 ? (
                   <p className="mt-1.5 flex items-center gap-1 text-[11px] text-amber-300">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                    已省下 {totalBranchTokens - activeTokens} tokens！{archivedNodes.length} 条旧历史完整留在树上。
+                    {t(
+                      `已省下 ${totalBranchTokens - activeTokens} tokens！${archivedNodes.length} 条旧历史完整留在树上。`,
+                      `Saved ${totalBranchTokens - activeTokens} tokens! ${archivedNodes.length} old nodes stay safely archived.`,
+                    )}
                   </p>
                 ) : (
                   <p className="mt-1.5 text-[11px] text-slate-500">
-                    点击上方「/compact 摘要」看看 Token 怎么瞬间暴降！
+                    {t('点击上方「/compact 摘要」看看 Token 怎么瞬间暴降！', 'Click "/compact Summary" above to watch tokens plummet!')}
                   </p>
                 )}
               </div>
@@ -887,10 +874,10 @@ export function ChatTreeLab() {
                 <div className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-300">
                   <span className="flex items-center gap-1.5">
                     <History className="h-3.5 w-3.5 text-sky-400" />
-                    本次实际发给模型的消息
+                    {t('本次实际发给模型的消息', 'Active getHistory() Payload')}
                   </span>
                   <span className="font-mono text-[11px] text-slate-500">
-                    {activeContextNodes.length} / {nodes.length} 总节点
+                    {activeContextNodes.length} / {nodes.length} {t('总节点', 'nodes')}
                   </span>
                 </div>
 

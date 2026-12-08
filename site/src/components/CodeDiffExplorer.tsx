@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { ChapterData } from '../types';
 import { highlightTsLine } from './CodeHighlight';
+import { CHAPTER_EN_META, useLang } from '../lib/i18n';
 
 interface CodeDiffExplorerProps {
   chapters: ChapterData[];
@@ -32,7 +33,7 @@ interface DiffRow {
   text: string;
 }
 
-function buildDiffRows(oldCode: string, newCode: string, compactContext: boolean): {
+function buildDiffRows(oldCode: string, newCode: string, compactContext: boolean, isEn: boolean): {
   rows: DiffRow[];
   added: number;
   removed: number;
@@ -78,7 +79,12 @@ function buildDiffRows(oldCode: string, newCode: string, compactContext: boolean
   for (let i = 0; i < raw.length; i++) {
     if (keep[i]) {
       if (skipped > 0) {
-        collapsed.push({ kind: 'hunk', text: `... 已折叠 ${skipped} 行未改动代码 ...` });
+        collapsed.push({
+          kind: 'hunk',
+          text: isEn
+            ? `... ${skipped} unchanged lines collapsed ...`
+            : `... 已折叠 ${skipped} 行未改动代码 ...`,
+        });
         skipped = 0;
       }
       collapsed.push(raw[i]);
@@ -87,7 +93,12 @@ function buildDiffRows(oldCode: string, newCode: string, compactContext: boolean
     }
   }
   if (skipped > 0) {
-    collapsed.push({ kind: 'hunk', text: `... 已折叠 ${skipped} 行未改动代码 ...` });
+    collapsed.push({
+      kind: 'hunk',
+      text: isEn
+        ? `... ${skipped} unchanged lines collapsed ...`
+        : `... 已折叠 ${skipped} 行未改动代码 ...`,
+    });
   }
   return { rows: collapsed, added, removed };
 }
@@ -211,6 +222,7 @@ function SimpleMarkdown({ content }: { content: string }) {
 }
 
 export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExplorerProps) {
+  const { isEn, t } = useLang();
   const [tab, setTab] = useState<ViewTab>('new');
   const [compactDiff, setCompactDiff] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -232,10 +244,11 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
 
   const diffResult = useMemo(() => {
     if (!effectiveBase) return null;
-    return buildDiffRows(effectiveBase.fullCode, chapter.fullCode, compactDiff);
-  }, [effectiveBase, chapter.fullCode, compactDiff]);
+    return buildDiffRows(effectiveBase.fullCode, chapter.fullCode, compactDiff, isEn);
+  }, [effectiveBase, chapter.fullCode, compactDiff, isEn]);
 
   const activeCode = tab === 'new' ? chapter.newCode : chapter.fullCode;
+  const chapterEn = CHAPTER_EN_META[chapter.id];
 
   const copyCode = async () => {
     try {
@@ -254,14 +267,36 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
               <Code2 className="h-3.5 w-3.5" />
-              <span>交互实验室 04 · 自动构建提取自仓库真实 d01～d10 源码</span>
+              <span>
+                {t(
+                  '交互实验室 04 · 自动构建提取自仓库真实 d01～d10 源码',
+                  'Interactive Lab 04 · Auto-extracted from real d01–d10 source files',
+                )}
+              </span>
             </div>
             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              自动章节 Diff + 源码阅读器（<code className="text-sky-300">d01 → d10</code>）
+              {isEn ? (
+                <>
+                  Chapter Diff & Source Explorer (<code className="text-sky-300">d01 → d10</code>)
+                </>
+              ) : (
+                <>
+                  自动章节 Diff + 源码阅读器（<code className="text-sky-300">d01 → d10</code>）
+                </>
+              )}
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
-              一键切换「<strong className="text-slate-200">仅看本章新增代码</strong>」或「
-              <strong className="text-slate-200">与上一章真实 Diff 对比</strong>」，一眼看清每章到底只改了哪几十行；官方源码路径可直跳 GitHub。
+              {isEn ? (
+                <>
+                  Toggle between <strong className="text-slate-200">New Code Only</strong> and{' '}
+                  <strong className="text-slate-200">Real Diff vs. Previous Chapter</strong> to see the exact lines added in each chapter, with direct links to upstream GitHub source.
+                </>
+              ) : (
+                <>
+                  一键切换「<strong className="text-slate-200">仅看本章新增代码</strong>」或「
+                  <strong className="text-slate-200">与上一章真实 Diff 对比</strong>」，一眼看清每章到底只改了哪几十行；官方源码路径可直跳 GitHub。
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -271,11 +306,12 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
             {/* 左侧 10 章列表 */}
             <aside className="border-b border-slate-800 bg-slate-950/70 p-3 lg:col-span-3 lg:border-r lg:border-b-0">
               <div className="mb-2 px-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                10 章渐进目录
+                {t('10 章渐进目录', '10 Progressive Chapters')}
               </div>
               <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-x-visible lg:pb-0">
                 {chapters.map((ch) => {
                   const active = ch.id === chapter.id;
+                  const chEn = CHAPTER_EN_META[ch.id];
                   return (
                     <button
                       key={ch.id}
@@ -293,11 +329,13 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-xs font-bold text-sky-300">{ch.id}</span>
                         <span className="rounded bg-slate-900/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
-                          {ch.newCodeLines} 行核心
+                          {isEn ? `${ch.newCodeLines} core` : `${ch.newCodeLines} 行核心`}
                         </span>
                       </div>
                       <span className="mt-0.5 text-xs font-semibold">
-                        {ch.title.replace('（最核心！）', ' ★')}
+                        {isEn && chEn
+                          ? chEn.title.replace(' (Core!)', ' ★')
+                          : ch.title.replace('（最核心！）', ' ★')}
                       </span>
                     </button>
                   );
@@ -315,18 +353,26 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                       <span className="rounded-md bg-sky-500/20 px-2 py-0.5 font-mono text-xs font-bold text-sky-300">
                         {chapter.id}
                       </span>
-                      <h3 className="text-lg font-bold text-white">{chapter.title}</h3>
+                      <h3 className="text-lg font-bold text-white">
+                        {isEn && chapterEn ? chapterEn.title : chapter.title}
+                      </h3>
                       <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[11px] text-slate-300">
-                        {chapter.newLinesLabel} · 共 {chapter.totalLines} 行
+                        {isEn && chapterEn
+                          ? `${chapterEn.newLinesLabel} · ${chapter.totalLines} lines total`
+                          : `${chapter.newLinesLabel} · 共 ${chapter.totalLines} 行`}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs text-slate-300 sm:text-sm">{chapter.tagline}</p>
+                    <p className="mt-1.5 text-xs text-slate-300 sm:text-sm">
+                      {isEn && chapterEn ? chapterEn.tagline : chapter.tagline}
+                    </p>
                   </div>
                 </div>
 
                 {/* 官方源码映射直链 */}
                 <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="font-semibold text-slate-500">对应官方源码：</span>
+                  <span className="font-semibold text-slate-500">
+                    {t('对应官方源码：', 'Official source:')}
+                  </span>
                   {chapter.officialPackages.map((pkg) => (
                     <a
                       key={pkg}
@@ -358,14 +404,32 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                   <div className="inline-flex flex-wrap rounded-xl border border-slate-800 bg-slate-950 p-1">
                     {(
                       [
-                        { id: 'new', label: `仅看本章新增 (${chapter.newCodeLines}行)`, icon: Sparkles },
+                        {
+                          id: 'new',
+                          label: isEn
+                            ? `New Code Only (${chapter.newCodeLines}L)`
+                            : `仅看本章新增 (${chapter.newCodeLines}行)`,
+                          icon: Sparkles,
+                        },
                         {
                           id: 'diff',
-                          label: effectiveBase ? `与 ${effectiveBase.id} Diff 对比` : 'Diff 对比',
+                          label: effectiveBase
+                            ? isEn
+                              ? `Diff vs ${effectiveBase.id}`
+                              : `与 ${effectiveBase.id} Diff 对比`
+                            : isEn
+                            ? 'Diff View'
+                            : 'Diff 对比',
                           icon: GitCompare,
                         },
-                        { id: 'full', label: `完整源码 (${chapter.totalLines}行)`, icon: FileCode2 },
-                        { id: 'readme', label: '本章讲解', icon: BookOpen },
+                        {
+                          id: 'full',
+                          label: isEn
+                            ? `Full Source (${chapter.totalLines}L)`
+                            : `完整源码 (${chapter.totalLines}行)`,
+                          icon: FileCode2,
+                        },
+                        { id: 'readme', label: t('本章讲解', 'Chapter Guide (ZH)'), icon: BookOpen },
                       ] as const
                     ).map(({ id, label, icon: Icon }) => (
                       <button
@@ -389,7 +453,7 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                     {tab === 'diff' && effectiveBase && (
                       <>
                         <select
-                          aria-label="选择对比基准章节"
+                          aria-label={t('选择对比基准章节', 'Select base chapter for diff')}
                           value={effectiveBase.id}
                           onChange={(e) => setCompareFromId(e.target.value)}
                           className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-xs text-slate-200 outline-none focus:border-sky-400"
@@ -398,7 +462,7 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                             .filter((c) => c.id !== chapter.id)
                             .map((c) => (
                               <option key={c.id} value={c.id}>
-                                对比 {c.id} → {chapter.id}
+                                {isEn ? `Diff ${c.id} → ${chapter.id}` : `对比 ${c.id} → ${chapter.id}`}
                               </option>
                             ))}
                         </select>
@@ -412,7 +476,9 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                           }`}
                         >
                           <Filter className="h-3 w-3" />
-                          {compactDiff ? '仅看改动上下文' : '显示全文 Diff'}
+                          {compactDiff
+                            ? t('仅看改动上下文', 'Changes Only')
+                            : t('显示全文 Diff', 'Full File Diff')}
                         </button>
                       </>
                     )}
@@ -426,12 +492,12 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                         {copied ? (
                           <>
                             <Check className="h-3.5 w-3.5 text-emerald-400" />
-                            已复制
+                            {t('已复制', 'Copied')}
                           </>
                         ) : (
                           <>
                             <Copy className="h-3.5 w-3.5" />
-                            复制代码
+                            {t('复制代码', 'Copy Code')}
                           </>
                         )}
                       </button>
@@ -461,13 +527,18 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                   <div>
                     {!diffResult || !effectiveBase ? (
                       <div className="p-8 text-center text-sm text-slate-400">
-                        <p>d01 是第 1 章起点。点击右侧下拉框或切换到 d02，即可一眼对比 d01 → d02 的升级 Diff！</p>
+                        <p>
+                          {t(
+                            'd01 是第 1 章起点。点击右侧下拉框或切换到 d02，即可一眼对比 d01 → d02 的升级 Diff！',
+                            'd01 is Chapter 1 (the baseline). Switch to d02 to inspect the exact d01 → d02 upgrade diff!',
+                          )}
+                        </p>
                         <button
                           type="button"
                           onClick={() => onSelect('d02')}
                           className="mt-3 rounded-lg bg-sky-500/20 px-3.5 py-1.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/40 hover:bg-sky-500/30"
                         >
-                          直接看 d01 → d02 核心升级 Diff →
+                          {t('直接看 d01 → d02 核心升级 Diff →', 'View d01 → d02 Core Upgrade Diff →')}
                         </button>
                       </div>
                     ) : (
@@ -477,8 +548,12 @@ export function CodeDiffExplorer({ chapters, selectedId, onSelect }: CodeDiffExp
                             {effectiveBase.dir}/code.ts → {chapter.dir}/code.ts
                           </span>
                           <div className="flex items-center gap-3">
-                            <span className="font-semibold text-emerald-400">+{diffResult.added} 新增</span>
-                            <span className="font-semibold text-rose-400">-{diffResult.removed} 删除</span>
+                            <span className="font-semibold text-emerald-400">
+                              +{diffResult.added} {t('新增', 'added')}
+                            </span>
+                            <span className="font-semibold text-rose-400">
+                              -{diffResult.removed} {t('删除', 'removed')}
+                            </span>
                           </div>
                         </div>
 

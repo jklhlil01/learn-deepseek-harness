@@ -1,10 +1,12 @@
+import type { Lang } from './i18n';
+
 // 主站是 Windows 11 模拟终端（/），本交互图解站位于独立子路径（/guide/）
-export function getTerminalUrl(): string {
-  if (typeof window === 'undefined') return '../';
-  // 兼容本地独立 Vite dev (5173) 和主副双路径部署 (/guide/ -> ../)
+export function getTerminalUrl(lang: Lang = 'zh'): string {
+  const qs = lang === 'en' ? '?lang=en' : '';
+  if (typeof window === 'undefined') return `../${qs}`;
   const p = window.location.pathname;
-  if (p.includes('/guide')) return '../';
-  return './terminal/';
+  if (p.includes('/guide')) return `../${qs}`;
+  return `./terminal/${qs}`;
 }
 
 export function getGithubRepoUrl(): string {

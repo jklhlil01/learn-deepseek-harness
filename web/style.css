@@ -137,6 +137,20 @@ html, body {
   color: #ffffff;
 }
 
+.top-btn-lang {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  background: rgba(99, 102, 241, 0.14);
+  border-color: rgba(129, 140, 248, 0.45);
+  color: #c7d2fe;
+}
+
+.top-btn-lang:hover {
+  background: rgba(99, 102, 241, 0.28);
+  border-color: #818cf8;
+  color: #ffffff;
+}
+
 .top-btn-warn {
   border-color: rgba(245, 158, 11, 0.45);
   color: #fcd34d;

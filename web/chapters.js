@@ -131,6 +131,139 @@ export const CHAPTERS = [
   },
 ];
 
+export const CHAPTERS_EN = [
+  {
+    id: '1',
+    code: 'd01',
+    name: 'd01 · Minimal Conversational Agent',
+    goal: 'Run the minimal AI loop that calls shell commands on its own',
+    commands: 'None (just chat directly)',
+    prompts: [
+      { send: 'List all files in the current directory', note: 'Watch AI call the bash tool automatically' },
+      { send: 'Check what scripts are in package.json', note: 'Inspect project config via tool call' },
+    ],
+  },
+  {
+    id: '2',
+    code: 'd02',
+    name: 'd02 · Plugin Kernel (Core!)',
+    goal: 'Wrap capabilities as hot-swappable plugins you can unplug/reload mid-chat',
+    commands: '/plugins | /prompt | /unload bash | /load bash',
+    prompts: [
+      { send: '/unload bash', note: 'Hot-unload the shell tool' },
+      { send: 'List current directory', note: 'Verify AI lost terminal access' },
+      { send: '/load bash', note: 'Hot-reload bash back in' },
+      { send: 'List current directory', note: 'Verify terminal access is restored' },
+    ],
+  },
+  {
+    id: '3',
+    code: 'd03',
+    name: 'd03 · Multi-Tool & Dynamic Prompts',
+    goal: 'Add read_file plugin; tools and system prompts stay 100% in sync on plug/unplug',
+    commands: '/plugins | /prompt | /unload <name> | /load <name>',
+    prompts: [
+      { send: '/prompt', note: 'Inspect prompt containing both bash and read_file' },
+      { send: '/unload bash', note: 'Unload bash only' },
+      { send: '/prompt', note: 'Verify bash instructions vanished automatically' },
+      { send: 'Read package.json and tell me the version', note: 'Verify read_file still works' },
+    ],
+  },
+  {
+    id: '4',
+    code: 'd04',
+    name: 'd04 · Permission & Approval Hooks',
+    goal: 'Pause before sensitive commands for human y/n approval without touching the loop',
+    commands: '/plugins | /unload approval | /load approval',
+    prompts: [
+      { send: 'Create a temp folder tmp_test under d04_permission_hooks', note: 'Triggers y/n approval; try typing n to deny' },
+      { send: 'List current directory', note: 'Safe read-only command runs without prompt' },
+    ],
+  },
+  {
+    id: '5',
+    code: 'd05',
+    name: 'd05 · Session Tree: Rewind & Fork',
+    goal: 'Store history in a Git-like tree to rewind mistakes or fork parallel branches',
+    commands: '/tree | /rewind <node> | /fork <branch> [from] | /checkout <branch>',
+    prompts: [
+      { send: 'Check root directory and package.json', note: 'Chat one turn on main branch' },
+      { send: '/tree', note: 'Inspect session tree on main' },
+      { send: '/fork alt root', note: 'Fork a parallel branch alt from root' },
+      { send: '/tree', note: 'Verify alt starts cleanly at root' },
+      { send: 'Check d02 folder and tsconfig.json', note: 'Explore another topic on alt' },
+      { send: '/tree', note: 'See both main and alt coexisting' },
+    ],
+  },
+  {
+    id: '6',
+    code: 'd06',
+    name: 'd06 · Context Compaction & Spill',
+    goal: 'Auto-spill oversized outputs to disk and compact long chats without losing history',
+    commands: '/compact | /tree | /rewind <node> | /fork <branch>',
+    prompts: [
+      { send: 'Recursively list all files in node_modules and summarize in one sentence', note: 'Triggers disk spill to spill/' },
+      { send: '/compact', note: 'Create a ★ summary cutoff node' },
+      { send: '/tree', note: 'See ★ summary while all old history stays intact' },
+      { send: 'What were the main packages we just found?', note: 'Verify AI recalls key facts after compaction' },
+    ],
+  },
+  {
+    id: '7',
+    code: 'd07',
+    name: 'd07 · Sandbox Hot-Switch',
+    goal: 'Hot-swap shell execution from local mode to read-only sandbox mid-conversation',
+    commands: '/switch sandbox | /switch local | /prompt',
+    prompts: [
+      { send: '/switch sandbox', note: 'Switch to read-only sandbox' },
+      { send: 'Create folder tmp_sbx under d07_sandbox_switch', note: 'Watch write command get blocked by sandbox' },
+      { send: 'List current directory', note: 'Read-only queries still pass' },
+    ],
+  },
+  {
+    id: '8',
+    code: 'd08',
+    name: 'd08 · Skills & MCP',
+    goal: 'Load Markdown skill manuals on demand and connect external stdio MCP tool servers',
+    commands: '/plugins | /prompt | /unload <bash|skills|mcp> | /load <name>',
+    prompts: [
+      { send: 'What time is it now?', note: 'Calls external MCP server tool mcp_now' },
+      { send: 'Write a git_commit message following the skill: add launcher', note: 'Loads git_commit skill on demand' },
+      { send: '/unload mcp', note: 'Stops MCP child process and removes tools' },
+      { send: '/plugins', note: 'Confirm MCP tools are cleanly gone' },
+    ],
+  },
+  {
+    id: '9',
+    code: 'd09',
+    name: 'd09 · Self-Evolving (Hot Reload)',
+    goal: 'Let AI write a brand-new plugin file and hot-load it live with zero restart',
+    commands: '/plugins | /unload <plugin>',
+    prompts: [
+      { send: 'Write an addition plugin named calc and load it immediately', note: 'AI writes calc.mjs and hot-loads it' },
+      { send: 'Use calc to compute 1234 + 5678', note: 'Call the newly created tool right away' },
+      { send: '/plugins', note: 'Inspect live self-created plugins' },
+    ],
+  },
+  {
+    id: '10',
+    code: 'd10',
+    name: 'd10 · Integrated DeepSeek Harness',
+    goal: 'Unite all 8 plugins into one Harness with full / safe / minimal profile presets',
+    commands: '/help | /plugins | /switch sandbox | /tree | /compact',
+    prompts: [
+      { send: '/plugins', note: 'Inspect all mounted plugins, tools & guards' },
+      { send: 'What time is it now?', note: 'Test external MCP tool' },
+      { send: '/switch sandbox', note: 'Switch to read-only sandbox live' },
+      { send: '/tree', note: 'Inspect full event tree history' },
+    ],
+  },
+];
+
+export function getChapters(lang = 'zh') {
+  return lang === 'en' ? CHAPTERS_EN : CHAPTERS;
+}
+
 export const VIRTUAL_FILES = {
   'package.json': `{
   "name": "learn-deepseek-harness",

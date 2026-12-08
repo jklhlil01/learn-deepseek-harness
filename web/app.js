@@ -11,7 +11,39 @@ const quickbarLabel = document.getElementById('quickbar-label');
 const quickbarChips = document.getElementById('quickbar-chips');
 
 const btnRestart = document.getElementById('btn-restart');
+const btnLang = document.getElementById('btn-lang');
+const badgeLive = document.getElementById('badge-live');
+const linkGuide = document.getElementById('link-guide');
 const linkGithub = document.getElementById('link-github');
+const labelGithub = document.getElementById('label-github');
+
+function detectInitialLang() {
+  try {
+    const q = new URLSearchParams(window.location.search).get('lang');
+    if (q === 'en' || q === 'zh') {
+      localStorage.setItem('ldh_lang', q);
+      return q;
+    }
+    const saved = localStorage.getItem('ldh_lang');
+    if (saved === 'en' || saved === 'zh') return saved;
+  } catch {}
+  return 'zh';
+}
+
+let currentLang = detectInitialLang();
+
+function applyChromeLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  if (badgeLive) badgeLive.textContent = lang === 'en' ? '● Live Demo' : '● 在线模拟';
+  if (linkGuide) {
+    linkGuide.textContent = lang === 'en' ? 'Visual Guide ↗' : '可视化图解站 ↗';
+    linkGuide.href = lang === 'en' ? './guide/?lang=en' : './guide/';
+  }
+  if (labelGithub) labelGithub.textContent = lang === 'en' ? 'GitHub' : 'GitHub 源码';
+  if (btnRestart) btnRestart.textContent = lang === 'en' ? 'Restart' : '重启启动器';
+  if (btnLang) btnLang.textContent = lang === 'en' ? '中文' : 'EN';
+}
 
 // 部署到任意 GitHub Pages 仓库时，自动解析对应的 GitHub 源码地址
 if (linkGithub && window.location.hostname.endsWith('.github.io')) {
@@ -82,7 +114,11 @@ function startSpinner() {
   const render = () => {
     const sec = ((Date.now() - spinStart) / 1000).toFixed(1);
     const frame = FRAMES[frameIdx++ % FRAMES.length];
-    termSpinner.innerHTML = ansiToHtml(`\x1b[36m${frame} 思考中，等待 API 回复... (${sec}s)\x1b[0m \x1b[90m[按 Ctrl+C 中止]\x1b[0m`);
+    termSpinner.innerHTML = ansiToHtml(
+      currentLang === 'en'
+        ? `\x1b[36m${frame} Thinking, waiting for API reply... (${sec}s)\x1b[0m \x1b[90m[Ctrl+C to abort]\x1b[0m`
+        : `\x1b[36m${frame} 思考中，等待 API 回复... (${sec}s)\x1b[0m \x1b[90m[按 Ctrl+C 中止]\x1b[0m`,
+    );
     scrollBottom();
   };
   render();
@@ -216,5 +252,22 @@ btnRestart.addEventListener('click', () => {
   sim.start(false);
 });
 
+if (btnLang) {
+  btnLang.addEventListener('click', () => {
+    const next = currentLang === 'en' ? 'zh' : 'en';
+    try {
+      localStorage.setItem('ldh_lang', next);
+      const url = new URL(window.location.href);
+      if (next === 'en') url.searchParams.set('lang', 'en');
+      else url.searchParams.delete('lang');
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+    applyChromeLang(next);
+    sim.setLang(next);
+  });
+}
+
+applyChromeLang(currentLang);
+sim.setLang(currentLang, true);
 // 页面打开自动运行，模拟刚双击 一键启动_Windows.cmd！
 sim.start(false);
